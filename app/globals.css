@@ -1,29 +1,109 @@
 @import "tailwindcss";
 
+/* Light theme only, by explicit direction - a mustard-field palette with no
+   harsh contrast between large areas: no black blocks, no saturated red. */
 :root {
-  --background: #faf9f7;
-  --foreground: #1a1917;
-  --muted: #76726c;
-  --line: #e6e2dc;
-  --card: #ffffff;
-  --accent: #b4521f;
-  --accent-soft: #fdf4ee;
+  --ground: #f4f8f2;
+  --field: #d9ead9;
+  --surface: #fcfdfb;
+  --ink: #22332b;
+  --muted: #4f6157;
+  --leaf: #2b6a50;
+  --leaf-strong: #1f5b43;
+  --mustard: #e9b949;
+  --mustard-line: #8a5a08;
+  --edge: #6c8075;
+  --error: #9c3a30;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-ground: var(--ground);
+  --color-field: var(--field);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-card: var(--card);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --font-sans: var(--font-geist-sans);
+  --color-leaf: var(--leaf);
+  --color-mustard: var(--mustard);
+  --color-mustard-line: var(--mustard-line);
+  --color-edge: var(--edge);
+  --color-error: var(--error);
+
+  --font-display: var(--font-baloo);
+  --font-body: var(--font-mukta);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Helvetica, Arial, sans-serif;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+}
+
+::selection {
+  background: var(--field);
+  color: var(--ink);
+}
+
+/* Hover effects only apply on devices with a real pointer - touch fires a
+   false hover on tap otherwise. */
+@media (hover: hover) and (pointer: fine) {
+  .hover-field:hover {
+    background-color: var(--field);
+  }
+  .hover-leaf-text:hover {
+    color: var(--leaf-strong);
+  }
+  .hover-leaf-darken:hover {
+    background-color: var(--leaf-strong);
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.press-feedback {
+  transition: transform 140ms var(--ease-out);
+}
+.press-feedback:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-feedback:active {
+    transform: none;
+  }
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The restaurant page's layout. Mobile: one column, in reading order.
+   Desktop: a narrower sticky left column (rating + breakdown) beside a
+   wider right column (composer, then reviews). */
+.restaurant-grid {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-areas:
+    "header"
+    "rating"
+    "composer"
+    "breakdown"
+    "reviews";
+}
+
+@media (min-width: 960px) {
+  .restaurant-grid {
+    grid-template-columns: minmax(280px, 340px) 1fr;
+    column-gap: 3.5rem;
+    row-gap: 2.5rem;
+    grid-template-areas:
+      "header header"
+      "left composer"
+      "left reviews";
+  }
 }

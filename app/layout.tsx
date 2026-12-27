@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { Baloo_Paaji_2, Mukta_Mahee } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Both faces were drawn for Gurmukhi as well as Latin, so a review written
+// in Punjabi renders correctly, not just one typed in English.
+const baloo = Baloo_Paaji_2({
+  subsets: ["latin", "gurmukhi"],
+  weight: ["500", "600", "700"],
+  variable: "--font-baloo",
+});
+
+const mukta = Mukta_Mahee({
+  subsets: ["latin", "gurmukhi"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mukta",
 });
 
 export const metadata: Metadata = {
@@ -19,7 +28,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} antialiased`}>{children}</body>
+      <body className={`${baloo.variable} ${mukta.variable} antialiased`}>
+        {children}
+      </body>
     </html>
   );
 }

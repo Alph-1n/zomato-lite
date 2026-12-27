@@ -1,14 +1,7 @@
-import Link from "next/link";
+import { redirect } from "next/navigation";
 
+// There is exactly one restaurant in this product, so the homepage is not a
+// real screen - it sends visitors straight to it.
 export default function Home() {
-  return (
-    <main className="mx-auto max-w-[560px] px-6 py-24">
-      <p className="text-muted">
-        Zomato Lite is running.{" "}
-        <Link href="/restaurant/1" className="text-accent underline">
-          Ludhiana Burrito
-        </Link>
-      </p>
-    </main>
-  );
+  redirect("/restaurant/1");
 }
