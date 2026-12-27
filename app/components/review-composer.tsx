@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { StarPicker } from "./star-picker";
 import { RATING_WORDS } from "@/lib/format";
+import { usePointerPress } from "@/lib/use-pointer-press";
 
 type ErrorState = { kind: "validation" | "connection"; message: string } | null;
 
@@ -17,6 +18,7 @@ export function ReviewComposer({
   onPosted?: () => void;
 }) {
   const router = useRouter();
+  const submitPress = usePointerPress();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -96,7 +98,7 @@ export function ReviewComposer({
         <button
           type="button"
           onClick={writeAnother}
-          className="hover-leaf-text press-feedback mt-3 text-sm font-medium text-leaf underline underline-offset-2 outline-none"
+          className="hover-leaf-text press-feedback-simple mt-3 text-sm font-medium text-leaf underline underline-offset-2 outline-none"
         >
           Write another review
         </button>
@@ -114,21 +116,38 @@ export function ReviewComposer({
         <StarPicker value={rating} onChange={setRating} />
       </div>
 
-      {rating > 0 && (
-        <div className="mt-5">
-          <label htmlFor="review-comment" className="sr-only">
-            Your review
-          </label>
-          <textarea
-            id="review-comment"
-            rows={4}
-            value={comment}
-            onChange={(event) => setComment(event.target.value)}
-            placeholder="What did you eat? How was it?"
-            className="w-full resize-none rounded-xl border border-edge/40 bg-ground px-4 py-3 text-[17px] leading-relaxed text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
-          />
+      {/* The comment box is always in the DOM; its row only opens once a
+          rating is picked, animated via a grid-template-rows reveal (the
+          one height-adjacent exception to transform/opacity motion). It
+          only ever opens, never closes again, so there is no exit case to
+          worry about. */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateRows: rating > 0 ? "1fr" : "0fr",
+          transitionProperty: "grid-template-rows",
+          transitionDuration: "250ms",
+          transitionTimingFunction: "var(--ease-out)",
+          visibility: rating > 0 ? "visible" : "hidden",
+        }}
+      >
+        <div className="overflow-hidden">
+          <div className="mt-5">
+            <label htmlFor="review-comment" className="sr-only">
+              Your review
+            </label>
+            <textarea
+              id="review-comment"
+              rows={4}
+              tabIndex={rating > 0 ? 0 : -1}
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+              placeholder="What did you eat? How was it?"
+              className="w-full resize-none rounded-xl border border-edge/40 bg-ground px-4 py-3 text-[17px] leading-relaxed text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
+            />
+          </div>
         </div>
-      )}
+      </div>
 
       {error && (
         <div
@@ -140,7 +159,7 @@ export function ReviewComposer({
             <button
               type="button"
               onClick={handleSubmit}
-              className="press-feedback mt-2 font-medium underline underline-offset-2 outline-none"
+              className="press-feedback-simple mt-2 font-medium underline underline-offset-2 outline-none"
             >
               Try again
             </button>
@@ -152,6 +171,8 @@ export function ReviewComposer({
         type="button"
         onClick={handleSubmit}
         disabled={!canSubmit}
+        data-pressed={submitPress.pressed}
+        {...submitPress.bind}
         className="press-feedback mt-5 w-full rounded-xl px-5 py-3 text-[15px] font-medium outline-none transition-colors duration-150 disabled:cursor-not-allowed enabled:bg-leaf enabled:text-white disabled:bg-field disabled:text-leaf"
       >
         {submitting ? "Posting…" : "Submit review"}

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { loadRestaurant } from "@/lib/restaurant";
+import { parseViewParams } from "@/lib/view-params";
 import { RestaurantView } from "./restaurant-view";
-import type { RestaurantData } from "@/lib/types";
+import type { RestaurantData, SortKey } from "@/lib/types";
 
-type Params = { params: Promise<{ id: string }> };
+type Params = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ sort?: string; rating?: string }>;
+};
 type InitialStatus = "ready" | "not-found" | "server-error";
 
 // cache() shares one result between generateMetadata and the page component
@@ -12,9 +16,11 @@ type InitialStatus = "ready" | "not-found" | "server-error";
 // once, not twice.
 const fetchInitial = cache(async (
   restaurantId: number,
+  sort: SortKey,
+  rating: number | null,
 ): Promise<{ status: InitialStatus; data: RestaurantData | null }> => {
   try {
-    const data = await loadRestaurant(restaurantId, "newest", null);
+    const data = await loadRestaurant(restaurantId, sort, rating);
     if (data === null) return { status: "not-found", data: null };
     return { status: "ready", data };
   } catch (error) {
@@ -23,26 +29,40 @@ const fetchInitial = cache(async (
   }
 });
 
-// The first paint is rendered on the server with real data - no network
-// round trip, no loading skeleton flash. Every sort, filter, or retry after
-// that still goes through the client-side fetch to /api/restaurants/[id],
-// exactly like the rest of this app.
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+// The first paint is rendered on the server with real data, in whatever
+// sort/filter the URL already asks for - no network round trip, no loading
+// skeleton flash, and a shared link with ?sort=highest looks right
+// immediately instead of flashing the default view first.
+async function resolveView(searchParams: Params["searchParams"]) {
+  const query = await searchParams;
+  // An invalid combination in the URL just falls back to the default view
+  // server-side; the client re-validates the same way before it ever
+  // writes one of its own.
+  const parsed = parseViewParams(query.sort ?? null, query.rating ?? null);
+  return { sort: parsed.ok ? parsed.sort : "newest", rating: parsed.ok ? parsed.rating : null };
+}
+
+export async function generateMetadata({ params, searchParams }: Params): Promise<Metadata> {
   const { id } = await params;
-  const { data } = await fetchInitial(Number(id));
+  const { sort, rating } = await resolveView(searchParams);
+  const { data } = await fetchInitial(Number(id), sort, rating);
   return { title: data ? data.name : "Zomato Lite" };
 }
 
-export default async function Page({ params }: Params) {
+export default async function Page({ params, searchParams }: Params) {
   const { id } = await params;
   const restaurantId = Number(id);
-  const { status, data } = await fetchInitial(restaurantId);
+  const { sort, rating } = await resolveView(searchParams);
+
+  const { status, data } = await fetchInitial(restaurantId, sort, rating);
 
   return (
     <RestaurantView
       restaurantId={restaurantId}
-      initialStatus={status}
       initialData={data}
+      initialStatus={status}
+      initialSort={sort}
+      initialRating={rating}
     />
   );
 }

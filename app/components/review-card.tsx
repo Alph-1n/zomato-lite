@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StarRow } from "./star-row";
 import { formatDate } from "@/lib/format";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import type { Review } from "@/lib/types";
 
 // Past this many characters, a review is clamped with "Read more" instead
@@ -13,15 +14,40 @@ const CLAMP_THRESHOLD = 280;
 export function ReviewCard({
   review,
   highlighted = false,
+  animateIn = false,
 }: {
   review: Review;
   highlighted?: boolean;
+  // True only for the two cards a just-posted review moved: the new
+  // highlight, and the previous latest review settling into the list
+  // beneath it. Purpose: spatial consistency - showing where each one came
+  // from, not decoration on an ordinary page view.
+  animateIn?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const isLong = review.comment.length > CLAMP_THRESHOLD;
+  const articleRef = useRef<HTMLElement | null>(null);
+  const reduceMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (!animateIn || reduceMotion || !articleRef.current) return;
+    articleRef.current.animate(
+      [
+        { transform: "translateY(-10px)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 },
+      ],
+      { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+    // Only ever plays once, right when this exact card mounts in this
+    // exact spot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <article className={highlighted ? "rounded-xl bg-field px-5 py-5" : "py-5"}>
+    <article
+      ref={articleRef}
+      className={highlighted ? "rounded-xl bg-field px-5 py-5" : "py-5"}
+    >
       <div className="flex items-center justify-between gap-3">
         <StarRow value={review.rating} size={14} />
         <time
@@ -42,7 +68,7 @@ export function ReviewCard({
         <button
           type="button"
           onClick={() => setExpanded((value) => !value)}
-          className="hover-leaf-text press-feedback mt-1 text-sm font-medium text-leaf outline-none"
+          className="hover-leaf-text press-feedback-simple mt-1 text-sm font-medium text-leaf outline-none"
         >
           {expanded ? "Show less" : "Read more"}
         </button>

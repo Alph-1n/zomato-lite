@@ -63,15 +63,27 @@ body {
   }
 }
 
+/* Scale feedback on an actual press (pointer down), never on a keyboard
+   activation - see lib/use-pointer-press.ts. */
 .press-feedback {
   transition: transform 140ms var(--ease-out);
 }
-.press-feedback:active {
+.press-feedback[data-pressed="true"] {
+  transform: scale(0.97);
+}
+
+/* Buttons that still rely on plain :active (the lower-frequency text links)
+   keep a CSS-only fallback; least important to gate precisely. */
+.press-feedback-simple {
+  transition: transform 140ms var(--ease-out);
+}
+.press-feedback-simple:active {
   transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .press-feedback:active {
+  .press-feedback[data-pressed="true"],
+  .press-feedback-simple:active {
     transform: none;
   }
   * {

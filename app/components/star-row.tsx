@@ -15,6 +15,7 @@ function Star({ filled, size }: { filled: boolean; size: number }) {
         stroke={filled ? "var(--mustard-line)" : "var(--edge)"}
         strokeWidth={filled ? 1.2 : 1.6}
         strokeLinejoin="round"
+        style={{ transition: "fill 160ms ease, stroke 160ms ease" }}
       />
     </svg>
   );
