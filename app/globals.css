@@ -15,6 +15,12 @@
   --edge: #6c8075;
   --error: #9c3a30;
 
+  /* A small, deliberately rare seasonal accent - decorative only (the holly
+     sprig SVG), never used for text, so no contrast check applies. Gone
+     once the season is. */
+  --holly: #3f6b4a;
+  --berry: #a23b3b;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 

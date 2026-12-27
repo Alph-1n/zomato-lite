@@ -10,6 +10,7 @@ import { SortSelect } from "@/app/components/sort-select";
 import { ReviewCard } from "@/app/components/review-card";
 import { ReviewComposer } from "@/app/components/review-composer";
 import { RestaurantSkeleton } from "@/app/components/restaurant-skeleton";
+import { HollySprig } from "@/app/components/holly-sprig";
 import { parseViewParams } from "@/lib/view-params";
 import type { RestaurantData, SortKey } from "@/lib/types";
 
@@ -236,9 +237,12 @@ export function RestaurantView({
 
       <div className="restaurant-grid">
         <header style={{ gridArea: "header" }} className="rounded-2xl bg-field p-8">
-          <h1 className="font-display text-4xl font-semibold text-ink" style={{ lineHeight: 1.15 }}>
-            {data.name}
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-4xl font-semibold text-ink" style={{ lineHeight: 1.15 }}>
+              {data.name}
+            </h1>
+            <HollySprig size={24} />
+          </div>
           <p className="mt-1 text-[15px] text-muted">
             {data.cuisine} · {data.area}
           </p>

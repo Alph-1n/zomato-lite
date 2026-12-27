@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:setup": "node --env-file=.env.local db/setup.mjs",
-    "db:add-restaurants": "node --env-file=.env.local db/add-restaurants.mjs"
+    "db:add-restaurants": "node --env-file=.env.local db/add-restaurants.mjs",
+    "db:migrate": "node --env-file=.env.local db/migrate.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

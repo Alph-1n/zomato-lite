@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { listRestaurants } from "@/lib/restaurant";
 import { RestaurantCard } from "@/app/components/restaurant-card";
+import { HollySprig } from "@/app/components/holly-sprig";
 
 export const metadata: Metadata = {
   title: "Zomato Lite",
@@ -21,11 +22,15 @@ export default async function Home() {
 
   return (
     <main className="mx-auto max-w-[640px] px-6 py-12 sm:py-16">
-      <h1 className="font-display text-3xl font-semibold text-ink" style={{ lineHeight: 1.15 }}>
-        Restaurants in Ludhiana
-      </h1>
+      <div className="flex items-center gap-2">
+        <h1 className="font-display text-3xl font-semibold text-ink" style={{ lineHeight: 1.15 }}>
+          Restaurants in Ludhiana
+        </h1>
+        <HollySprig size={26} />
+      </div>
       <p className="mt-1 text-[15px] text-muted">
-        {restaurants.length} place{restaurants.length === 1 ? "" : "s"}
+        {restaurants.length} place{restaurants.length === 1 ? "" : "s"} · happy holidays from
+        everyone at Zomato Lite
       </p>
 
       <div className="mt-8 flex flex-col gap-3">
