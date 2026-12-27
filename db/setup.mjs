@@ -1,9 +1,14 @@
-// Applies schema.sql then seed.sql to the Neon database in DATABASE_URL.
-// Run it with: npm run db:setup
+// Applies schema.sql then seed.sql to the database in DATABASE_URL.
+// Run it with: npm run db:setup -- --reset
 //
 // This is a one-off local tool, not part of the deployed app. It exists so
 // that creating the tables is a repeatable command rather than something you
 // did once by hand and can never remember.
+//
+// IMPORTANT: schema.sql starts with DROP TABLE. Running this against the
+// live database would erase every real review. That is why it refuses to
+// run at all unless you pass --reset, and why it prints which database host
+// it is about to touch before doing anything irreversible.
 
 import { neon } from "@neondatabase/serverless";
 import { readFileSync } from "node:fs";
@@ -14,6 +19,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set. Is .env.local present?");
+  process.exit(1);
+}
+
+const host = new URL(process.env.DATABASE_URL).host;
+console.log(`Target database host: ${host}`);
+
+if (!process.argv.includes("--reset")) {
+  console.error(
+    "\nRefusing to run: this script drops and recreates both tables.\n" +
+      "Re-run with the --reset flag only once you have confirmed the host\n" +
+      "above is a disposable database, never the one the live site reads.\n" +
+      "    npm run db:setup -- --reset",
+  );
   process.exit(1);
 }
 
