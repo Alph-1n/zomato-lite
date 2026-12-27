@@ -18,6 +18,12 @@ export function ReviewView({
     return (
       <main className="mx-auto max-w-[560px] px-6 py-24 text-center">
         <p className="text-[17px] text-ink">We could not find that restaurant.</p>
+        <Link
+          href="/"
+          className="hover-leaf-text mt-4 inline-block text-sm font-medium text-leaf underline underline-offset-2"
+        >
+          ← All restaurants
+        </Link>
       </main>
     );
   }

@@ -1,5 +1,5 @@
 import { getSql } from "@/lib/db";
-import type { RestaurantData, SortKey } from "@/lib/types";
+import type { RestaurantData, RestaurantSummary, SortKey } from "@/lib/types";
 
 // The one place that turns (restaurantId, sort, rating) into a full
 // RestaurantData. Both the API route and the restaurant page's server
@@ -20,6 +20,39 @@ export function isValidRestaurantId(id: number): boolean {
   return (
     Number.isInteger(id) && id <= MAX_POSTGRES_INT && id >= -MAX_POSTGRES_INT - 1
   );
+}
+
+// The homepage's restaurant list - one row per restaurant, each with its
+// average and count computed the same way the detail page computes them:
+// fresh, from AVG() and COUNT(), never stored.
+export async function listRestaurants(): Promise<RestaurantSummary[]> {
+  const sql = getSql();
+
+  const rows = await sql`
+    SELECT
+      r.id,
+      r.name,
+      r.cuisine,
+      r.area,
+      AVG(rv.rating) AS average_rating,
+      COUNT(rv.id)::int AS total_reviews
+    FROM restaurants r
+    LEFT JOIN reviews rv ON rv.restaurant_id = r.id
+    GROUP BY r.id, r.name, r.cuisine, r.area
+    ORDER BY r.id ASC
+  `;
+
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    cuisine: row.cuisine,
+    area: row.area,
+    averageRating:
+      row.average_rating === null
+        ? null
+        : Math.round(Number(row.average_rating) * 10) / 10,
+    totalReviews: row.total_reviews,
+  }));
 }
 
 // A fixed list of queries, one per sort key, with the rating filter either

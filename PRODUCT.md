@@ -12,7 +12,7 @@ Next.js 15 (App Router, TypeScript), Tailwind CSS 4, Neon Postgres queried with 
 
 ## Users
 
-Two kinds of visitor to one restaurant's page: someone deciding whether to trust Ludhiana Burrito, who reads the rating and the reviews; and someone who just ate there, who wants to leave a review in under a minute. Diaspora and Punjabi-speaking reviewers are an explicit, confirmed audience — reviews may be written in Gurmukhi script.
+Two kinds of visitor: someone browsing the Ludhiana restaurant list to decide where to eat or whether to trust a place, who reads the rating and the reviews; and someone who just ate somewhere, who wants to leave a review in under a minute. Diaspora and Punjabi-speaking reviewers are an explicit, confirmed audience — reviews may be written in Gurmukhi script.
 
 ## Product Purpose
 
@@ -24,19 +24,19 @@ Nobody else fuses a Punjabi folk-embroidery motif (phulkari) with a review's rat
 
 ## Operating Context
 
-Single restaurant, single page per review target (`/restaurant/[id]`), single-purpose composer (`/review/[restaurantId]`). No navigation beyond these two routes and the home redirect. Visited on both desktop and phone; the composer is used standing in or just after leaving the restaurant, often on a phone.
+A home screen listing every restaurant (`/`), a detail-plus-review page per restaurant (`/restaurant/[id]`), and a single-purpose standalone composer (`/review/[restaurantId]`). Browsing the list and tapping into a place is the primary path in, matching how a visitor would actually experience a restaurant-discovery product (as opposed to landing cold on one restaurant's page). Visited on both desktop and phone; the composer is used standing in or just after leaving a restaurant, often on a phone.
 
 ## Capabilities and Constraints
 
-Confirmed functionality: write a review (rating 1-5, comment), read the restaurant page (average rating, total count, rating breakdown with percentages, latest review highlighted, filter by star rating, sort newest/oldest/highest/lowest). No login, no reviewer names, no editing or deleting reviews, no photos, no restaurant list or search. `restaurants` and `reviews` are the only two tables; there is no `average_rating` or similar derived column, by explicit constraint. Two Neon databases are in play this session: production (bound to the live Vercel site) and a `redesign` branch (local development, disposable test data including long-form and Punjabi-language reviews). Vercel preview deployments read the production database and must never receive a posted test review.
+Confirmed functionality: browse a list of restaurants with their live average and review count, write a review (rating 1-5, comment) for any of them, read a restaurant's page (average rating, total count, rating breakdown with percentages, latest review highlighted, filter by star rating, sort newest/oldest/highest/lowest). No login, no reviewer names, no editing or deleting reviews, no photos, no search (the list itself is short enough to browse directly). `restaurants` and `reviews` are the only two tables; there is no `average_rating` or similar derived column, by explicit constraint. Two Neon databases are in play this session: production (bound to the live Vercel site) and a `redesign` branch (local development, disposable test data including long-form and Punjabi-language reviews). Vercel preview deployments read the production database and must never receive a posted test review.
 
 ## Brand Commitments
 
-Name: "Zomato Lite" (teaching-project name, not a product brand to design around). Restaurant: Ludhiana Burrito, Indian cuisine, Sector 32. Visual identity is phulkari: geometric straight-stitch flowers on plain cloth, bright thread on neutral ground, rendered only in a mustard-field palette (soft greens and mustard, no harsh contrast between large areas, no black blocks, no saturated red). Typefaces are pinned: Baloo Paaji 2 for display/headings, Mukta Mahee for body — both chosen because they render Gurmukhi correctly, not for their Latin appearance alone.
+Name: "Zomato Lite" (teaching-project name, not a product brand to design around). Several restaurants exist, each real to the database (no invented reviews for any of them); the original is Ludhiana Burrito, Indian cuisine, Sector 32. Visual identity is phulkari: geometric straight-stitch flowers on plain cloth, bright thread on neutral ground, rendered only in a mustard-field palette (soft greens and mustard, no harsh contrast between large areas, no black blocks, no saturated red). Typefaces are pinned: Baloo Paaji 2 for display/headings, Mukta Mahee for body — both chosen because they render Gurmukhi correctly, not for their Latin appearance alone.
 
 ## Evidence on Hand
 
-Live data in both databases: restaurant "Ludhiana Burrito" (Indian, Sector 32) with real review rows (rating, comment, timestamp) seeded earlier in this project. No photos, prices, dish names, opening hours, or "verified" badges exist anywhere in the data, and none may be invented.
+Live data in both databases: five restaurants (Ludhiana Burrito, Preet Da Dhaba, Noodle Nagar, Sector 32 Sushi, The Big Tikka), with real review rows (rating, comment, timestamp) only on the first — the rest are genuinely unreviewed yet, not hidden or faked. No photos, prices, dish names, opening hours, or "verified" badges exist anywhere in the data, and none may be invented.
 
 ## Product Principles
 

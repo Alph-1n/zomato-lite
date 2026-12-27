@@ -28,6 +28,17 @@ export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: "lowest", label: "Lowest rated" },
 ];
 
+// The shape of one row on the homepage's restaurant list - just enough to
+// browse and decide where to tap next.
+export type RestaurantSummary = {
+  id: number;
+  name: string;
+  cuisine: string;
+  area: string;
+  averageRating: number | null;
+  totalReviews: number;
+};
+
 export type RestaurantData = {
   name: string;
   cuisine: string;

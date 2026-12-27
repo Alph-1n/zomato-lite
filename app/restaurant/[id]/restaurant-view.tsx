@@ -184,6 +184,12 @@ export function RestaurantView({
     return (
       <main className="mx-auto max-w-[560px] px-6 py-24 text-center">
         <p className="text-[17px] text-ink">We could not find that restaurant.</p>
+        <Link
+          href="/"
+          className="hover-leaf-text press-feedback-simple mt-4 inline-block text-sm font-medium text-leaf underline underline-offset-2"
+        >
+          ← All restaurants
+        </Link>
       </main>
     );
   }
@@ -212,6 +218,13 @@ export function RestaurantView({
 
   return (
     <main className="mx-auto max-w-[1120px] px-6 py-10 lg:px-10 lg:py-14">
+      <Link
+        href="/"
+        className="hover-leaf-text mb-6 inline-block text-sm text-muted underline underline-offset-2"
+      >
+        ← All restaurants
+      </Link>
+
       {showArrivalBanner && (
         <p
           role="status"
