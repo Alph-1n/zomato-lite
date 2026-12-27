@@ -30,13 +30,21 @@ export function ReviewCard({
   const reduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (!animateIn || reduceMotion || !articleRef.current) return;
+    if (!animateIn || !articleRef.current) return;
+    if (reduceMotion) {
+      // Fewer and gentler, not zero: a short fade instead of the slide.
+      articleRef.current.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 150,
+        easing: "ease",
+      });
+      return;
+    }
     articleRef.current.animate(
       [
         { transform: "translateY(-10px)", opacity: 0 },
         { transform: "translateY(0)", opacity: 1 },
       ],
-      { duration: 300, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+      { duration: 250, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
     );
     // Only ever plays once, right when this exact card mounts in this
     // exact spot.

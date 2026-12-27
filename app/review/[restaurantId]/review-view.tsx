@@ -10,6 +10,18 @@ export function ReviewView({
   restaurantId: number;
   restaurantName: string | null;
 }) {
+  if (restaurantName === null) {
+    // Match the restaurant page's own not-found treatment: a plain message,
+    // no live form underneath it. Letting someone fill in a whole review
+    // for a restaurant that does not exist, only to find out on submit, is
+    // exactly the wasted effort error prevention exists to avoid.
+    return (
+      <main className="mx-auto max-w-[560px] px-6 py-24 text-center">
+        <p className="text-[17px] text-ink">We could not find that restaurant.</p>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto max-w-[560px] px-6 py-16 sm:py-24">
       <Link
@@ -24,7 +36,7 @@ export function ReviewView({
         className="mt-1 font-display text-3xl font-semibold text-ink"
         style={{ lineHeight: 1.15 }}
       >
-        {restaurantName ?? "Restaurant not found"}
+        {restaurantName}
       </h1>
 
       <div className="mt-8">

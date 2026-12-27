@@ -35,7 +35,7 @@ function BreakdownRow({
           style={{
             transform: `scaleX(${row.share / 100})`,
             transitionProperty: "transform",
-            transitionDuration: "300ms",
+            transitionDuration: "250ms",
             transitionTimingFunction: "var(--ease-out)",
           }}
         />

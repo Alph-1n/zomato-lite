@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { StarPicker } from "./star-picker";
 import { RATING_WORDS } from "@/lib/format";
 import { usePointerPress } from "@/lib/use-pointer-press";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 type ErrorState = { kind: "validation" | "connection"; message: string } | null;
 
@@ -18,12 +19,21 @@ export function ReviewComposer({
   onPosted?: () => void;
 }) {
   const router = useRouter();
+  const reduceMotion = usePrefersReducedMotion();
   const submitPress = usePointerPress();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ErrorState>(null);
   const [posted, setPosted] = useState(false);
+  const writeAnotherRef = useRef<HTMLButtonElement | null>(null);
+
+  // The Submit button a keyboard user just activated is removed from the
+  // DOM the moment this succeeds. Without this, focus would silently fall
+  // back to the document body - move it to the one control that replaces it.
+  useEffect(() => {
+    if (posted) writeAnotherRef.current?.focus();
+  }, [posted]);
 
   const missing =
     rating === 0 && comment.trim().length === 0
@@ -74,7 +84,11 @@ export function ReviewComposer({
     setSubmitting(false);
 
     if (mode === "standalone") {
-      router.push(`/restaurant/${restaurantId}`);
+      // The restaurant page reads ?posted=1 to know a review just landed,
+      // so this flow gets the same acknowledgment (the new flower stitches
+      // in, a confirmation note shows) as posting inline does - not just a
+      // silent redirect.
+      router.push(`/restaurant/${restaurantId}?posted=1`);
       return;
     }
 
@@ -91,11 +105,15 @@ export function ReviewComposer({
 
   if (posted) {
     return (
-      <div className="rounded-2xl border border-edge/25 bg-surface p-6 text-center">
+      <div
+        role="status"
+        className="rounded-2xl border border-edge/25 bg-surface p-6 text-center"
+      >
         <p className="font-display text-lg font-semibold text-leaf">
           Thanks, your review is live
         </p>
         <button
+          ref={writeAnotherRef}
           type="button"
           onClick={writeAnother}
           className="hover-leaf-text press-feedback-simple mt-3 text-sm font-medium text-leaf underline underline-offset-2 outline-none"
@@ -122,14 +140,30 @@ export function ReviewComposer({
           only ever opens, never closes again, so there is no exit case to
           worry about. */}
       <div
-        style={{
-          display: "grid",
-          gridTemplateRows: rating > 0 ? "1fr" : "0fr",
-          transitionProperty: "grid-template-rows",
-          transitionDuration: "250ms",
-          transitionTimingFunction: "var(--ease-out)",
-          visibility: rating > 0 ? "visible" : "hidden",
-        }}
+        style={
+          reduceMotion
+            ? {
+                // Fewer and gentler, not zero: the row still opens
+                // instantly (no growth to watch), but a short opacity
+                // fade replaces the motion instead of the content simply
+                // appearing with no transition at all.
+                display: "grid",
+                gridTemplateRows: rating > 0 ? "1fr" : "0fr",
+                visibility: rating > 0 ? "visible" : "hidden",
+                opacity: rating > 0 ? 1 : 0,
+                transitionProperty: "opacity",
+                transitionDuration: "150ms",
+                transitionTimingFunction: "ease",
+              }
+            : {
+                display: "grid",
+                gridTemplateRows: rating > 0 ? "1fr" : "0fr",
+                transitionProperty: "grid-template-rows",
+                transitionDuration: "250ms",
+                transitionTimingFunction: "var(--ease-out)",
+                visibility: rating > 0 ? "visible" : "hidden",
+              }
+        }
       >
         <div className="overflow-hidden">
           <div className="mt-5">

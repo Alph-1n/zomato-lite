@@ -20,7 +20,7 @@ A minimal, real restaurant-review product built as a teaching example: the two s
 
 ## Positioning
 
-Nobody else fuses a Punjabi folk-embroidery motif (phulkari) with a review's rating: posting a review visibly stitches one geometric flower into a cloth band that spans the restaurant's whole review history, more petals filled for a higher rating. The band is a literal, truthful picture of the data — not decoration a competitor could copy without the underlying mechanism.
+Nobody else fuses a Punjabi folk-embroidery motif (phulkari) with a review's rating: posting a review visibly stitches one geometric flower into a cloth band, more petals filled for a higher rating. The band shows the most recent 48 reviews, oldest to newest (by explicit backend contract — never more, never a different set) — a literal, truthful picture of recent activity, not decoration a competitor could copy without the underlying mechanism, and not a claim to show every review ever left.
 
 ## Operating Context
 

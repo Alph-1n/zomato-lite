@@ -114,59 +114,60 @@ export async function loadRestaurant(
   const restaurant = restaurants[0];
   const isDefaultView = sort === "newest" && ratingFilter === null;
 
-  // Always unfiltered: these describe every review, whatever sort or rating
-  // filter was asked for.
-  const totals = await sql`
-    SELECT AVG(rating) AS average_rating, COUNT(*) AS total_reviews
-    FROM reviews
-    WHERE restaurant_id = ${restaurantId}
-  `;
-
-  const latestRows = await sql`
-    SELECT id, rating, comment, created_at
-    FROM reviews
-    WHERE restaurant_id = ${restaurantId}
-    ORDER BY created_at DESC, id DESC
-    LIMIT 1
-  `;
-
-  // Five rows, one per star value, with a count and a share of the total -
-  // both worked out in SQL. generate_series supplies all five rows even for
-  // a rating nobody has given, so that one always shows count 0.
-  const breakdownRows = await sql`
-    WITH totals AS (
-      SELECT COUNT(*)::float AS total
+  // None of these five queries depends on another's result, so they run as
+  // one batch of parallel round trips to Neon instead of five in sequence -
+  // the restaurant audit found this waiting unnecessarily on every load.
+  const [totals, latestRows, breakdownRows, stitchRows, matchingRows] = await Promise.all([
+    // Always unfiltered: describes every review, whatever sort or rating
+    // filter was asked for.
+    sql`
+      SELECT AVG(rating) AS average_rating, COUNT(*) AS total_reviews
       FROM reviews
       WHERE restaurant_id = ${restaurantId}
-    )
-    SELECT
-      s.rating AS rating,
-      COUNT(r.id)::int AS count,
-      COALESCE(
-        ROUND(COUNT(r.id) * 100.0 / NULLIF((SELECT total FROM totals), 0)),
-        0
-      )::int AS share
-    FROM generate_series(5, 1, -1) AS s(rating)
-    LEFT JOIN reviews r
-      ON r.restaurant_id = ${restaurantId} AND r.rating = s.rating
-    GROUP BY s.rating
-    ORDER BY s.rating DESC
-  `;
-
-  // The newest 48 reviews, oldest first - the order the cloth is stitched
-  // in, left to right.
-  const stitchRows = await sql`
-    SELECT id, rating FROM (
-      SELECT id, rating, created_at
+    `,
+    sql`
+      SELECT id, rating, comment, created_at
       FROM reviews
       WHERE restaurant_id = ${restaurantId}
       ORDER BY created_at DESC, id DESC
-      LIMIT 48
-    ) newest_first
-    ORDER BY created_at ASC, id ASC
-  `;
-
-  const matchingRows = await fetchReviews(sql, restaurantId, sort, ratingFilter);
+      LIMIT 1
+    `,
+    // Five rows, one per star value, with a count and a share of the total -
+    // both worked out in SQL. generate_series supplies all five rows even
+    // for a rating nobody has given, so that one always shows count 0.
+    sql`
+      WITH totals AS (
+        SELECT COUNT(*)::float AS total
+        FROM reviews
+        WHERE restaurant_id = ${restaurantId}
+      )
+      SELECT
+        s.rating AS rating,
+        COUNT(r.id)::int AS count,
+        COALESCE(
+          ROUND(COUNT(r.id) * 100.0 / NULLIF((SELECT total FROM totals), 0)),
+          0
+        )::int AS share
+      FROM generate_series(5, 1, -1) AS s(rating)
+      LEFT JOIN reviews r
+        ON r.restaurant_id = ${restaurantId} AND r.rating = s.rating
+      GROUP BY s.rating
+      ORDER BY s.rating DESC
+    `,
+    // The newest 48 reviews, oldest first - the order the cloth is stitched
+    // in, left to right.
+    sql`
+      SELECT id, rating FROM (
+        SELECT id, rating, created_at
+        FROM reviews
+        WHERE restaurant_id = ${restaurantId}
+        ORDER BY created_at DESC, id DESC
+        LIMIT 48
+      ) newest_first
+      ORDER BY created_at ASC, id ASC
+    `,
+    fetchReviews(sql, restaurantId, sort, ratingFilter),
+  ]);
 
   const toReview = (row: (typeof matchingRows)[number]) => ({
     id: row.id,

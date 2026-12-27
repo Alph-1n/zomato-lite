@@ -13,20 +13,34 @@ import type { Stitch } from "@/lib/types";
 // Purpose: feedback - a flower stitching in is the visible confirmation
 // that a review was saved. Only a genuinely new flower animates; the ones
 // already on the page when it first loads never do (no page-load
-// sequence).
-export function StitchBand({ stitches }: { stitches: Stitch[] }) {
+// sequence) - except when `skipSeedingNewest` says the newest one here
+// really is brand new (the standalone /review page just redirected back
+// after posting, so this is that review's first appearance anywhere).
+export function StitchBand({
+  stitches,
+  skipSeedingNewest = false,
+}: {
+  stitches: Stitch[];
+  skipSeedingNewest?: boolean;
+}) {
   const seenIds = useRef<Set<number> | null>(null);
   const reduceMotion = usePrefersReducedMotion();
 
   if (seenIds.current === null) {
-    seenIds.current = new Set(stitches.map((s) => s.id));
+    const ids = stitches.map((s) => s.id);
+    seenIds.current = new Set(skipSeedingNewest ? ids.slice(0, -1) : ids);
   }
 
   function registerFlower(id: number) {
     return (el: HTMLSpanElement | null) => {
       if (!el || seenIds.current!.has(id)) return;
       seenIds.current!.add(id);
-      if (reduceMotion) return;
+      if (reduceMotion) {
+        // Reduced motion: a short fade, not the scale entrance, and not
+        // nothing - the feedback still has to arrive, just more gently.
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease" });
+        return;
+      }
       el.animate(
         [
           { transform: "scale(0.5)", opacity: 0 },

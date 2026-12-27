@@ -81,16 +81,21 @@ body {
   transform: scale(0.97);
 }
 
+/* Fewer and gentler under reduced motion, never zero: colour transitions
+   (hover states, star fill, focus borders) are left exactly as they are -
+   nothing about a colour change is disorienting. Only the one purely
+   transform-based micro-interaction (press scale) is switched off here;
+   every other movement-bearing animation in this app (the composer's
+   reveal, the stitch-band entrance, a moved review card) has its own
+   reduced-motion branch in its component that swaps the movement for a
+   short fade instead of removing feedback altogether. */
 @media (prefers-reduced-motion: reduce) {
   .press-feedback[data-pressed="true"],
   .press-feedback-simple:active {
     transform: none;
   }
-  * {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
 }
 

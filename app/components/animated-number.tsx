@@ -16,6 +16,7 @@ export function AnimatedNumber({
 }) {
   const [display, setDisplay] = useState(value);
   const previousValue = useRef(value);
+  const spanRef = useRef<HTMLSpanElement | null>(null);
   const reduceMotion = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -24,8 +25,14 @@ export function AnimatedNumber({
     if (from === to) return;
 
     if (reduceMotion) {
+      // Fewer and gentler, not zero: the digits change instantly, but a
+      // brief fade still marks that something changed.
       setDisplay(to);
       previousValue.current = to;
+      spanRef.current?.animate([{ opacity: 0.3 }, { opacity: 1 }], {
+        duration: 150,
+        easing: "ease",
+      });
       return;
     }
 
@@ -49,5 +56,5 @@ export function AnimatedNumber({
     return () => cancelAnimationFrame(frame);
   }, [value, duration, reduceMotion]);
 
-  return <>{display}</>;
+  return <span ref={spanRef}>{display}</span>;
 }
