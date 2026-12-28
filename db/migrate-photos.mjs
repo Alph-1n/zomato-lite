@@ -101,7 +101,7 @@ const MENUS = {
     { category: "Mains", name: "Tandoori Chicken (Full)", description: "Whole chicken marinated overnight in yogurt and spices, char-grilled", price: 450, veg: false },
     { category: "Mains", name: "Paneer Tikka Sizzler", description: "Grilled paneer tikka served on a sizzling plate with vegetables", price: 350, veg: true },
     { category: "Starters", name: "Chicken Tikka", description: "Boneless chicken marinated in yogurt and spices, grilled in the tandoor", price: 340, veg: false },
-    { category: "Starters", name: "Mutton Seekh Kebab", description: "Hand-shaped minced mutton skewers, grilled over coals", price: 380, veg: false },
+    { category: "Starters", name: "Mutton Chaamp", description: "Marinated mutton rib chops, char-grilled over coals until charred at the edges", price: 420, veg: false },
     { category: "Starters", name: "Reshmi Kebab", description: "Creamy, mildly spiced chicken kebab finished with a silky marinade", price: 360, veg: false },
     { category: "Mains", name: "Dal Makhani", description: "Black lentils slow-cooked overnight with cream and a smoky tadka", price: 220, veg: true },
     { category: "Breads", name: "Garlic Naan", description: "Hand-stretched naan brushed with garlic butter", price: 70, veg: true },
@@ -151,7 +151,7 @@ const RESTAURANT_REVIEWS = {
     { rating: 5, comment: "Seekh kebab is smoky and well-spiced, best in Ferozepur Road.", days: 20, author: "Gurbaaz Sandhu" },
     { rating: 4, comment: "Paneer tikka sizzler makes for a great shareable starter.", days: 18, author: null },
     { rating: 3, comment: "Tandoori chicken was good but slightly over-charred on one side.", days: 16, author: "Vineeta Chauhan" },
-    { rating: 5, comment: "Mutton seekh kebab is incredible - proper char, well-rested meat.", days: 14, author: "Jaskaran Virk" },
+    { rating: 5, comment: "Mutton chaamp is incredible - proper char, well-rested meat.", days: 14, author: "Jaskaran Virk" },
     { rating: 2, comment: "Reshmi kebab was dry, expected more given the price.", days: 12, author: null },
     { rating: 4, comment: "Afghani chicken tikka has a nice creamy marinade, not too heavy.", days: 10, author: "Shalini Bedi" },
     { rating: 5, comment: "Dal makhani and garlic naan alongside the grills makes a complete meal.", days: 8, author: null },
@@ -166,56 +166,56 @@ const RESTAURANT_REVIEWS = {
 // written after looking at each one in the contact sheet
 // (.impeccable/shots/contact-sheet/1440x900-full.png).
 const ALT_TEXT = {
-  "ludhiana-burrito-1.jpg": "Two rolled kathi-style wraps filled with vegetables, sliced in half on a plate",
-  "ludhiana-burrito-2.jpg": "A burrito cut open on a plate, showing a filling of meat, rice and salsa",
-  "ludhiana-burrito-3.jpg": "A corn and potato frankie roll wrapped in paper, held upright",
-  "ludhiana-burrito-4.jpg": "A folded chicken quesadilla on a plate with visible char marks",
-  "ludhiana-burrito-5.jpg": "A paneer kathi roll wrapped in foil, filling visible at the open end",
-  "copper-ladle-1.jpg": "Butter chicken in a deep orange gravy, garnished with cream, in a white oval dish",
-  "copper-ladle-2.jpg": "A bowl of butter chicken beside a plate of rice and bread",
-  "copper-ladle-3.jpg": "Torn pieces of garlic naan on a plate, flecked with garlic and herbs",
-  "copper-ladle-4.jpg": "A naan baking against the inner wall of a clay tandoor",
-  "copper-ladle-5.jpg": "Mutton rogan josh in a deep red gravy, served in a round bowl",
-  "idli-assembly-1.jpg": "Steamed idlis and sambar with chutneys, plated on a banana leaf",
-  "idli-assembly-2.jpg": "A rolled masala dosa on a steel plate with sambar and chutney bowls",
-  "idli-assembly-3.jpg": "Filter coffee served in a steel tumbler and davara",
-  "idli-assembly-4.jpg": "Golden fried medu vadas on a steel plate with chutney",
-  "idli-assembly-5.jpg": "A folded masala dosa served on a banana leaf with chutney",
-  "wok-paper-1.jpg": "A plate of hakka noodles tossed with vegetables, served with chopsticks",
-  "wok-paper-2.jpg": "Chilli paneer tossed with capsicum and onion in a dark sauce",
-  "wok-paper-3.jpg": "Gobi Manchurian - fried cauliflower florets tossed in a dark sauce",
-  "wok-paper-4.jpg": "Crisp fried spring rolls cut in half, stacked on a plate",
-  "wok-paper-5.jpg": "A plate combining chilli paneer with hakka noodles",
-  "slow-crust-1.jpg": "A Neapolitan-style pizza with charred crust spots and fresh basil",
-  "slow-crust-2.jpg": "A pizza resting on a wooden peel beside a glowing wood-fired oven",
-  "slow-crust-3.jpg": "A classic margherita pizza with tomato, mozzarella and basil",
-  "slow-crust-4.jpg": "A pizza topped generously with pepperoni slices",
-  "slow-crust-5.jpg": "A pizza being slid into a wood-fired oven on a long peel",
-  "kulfi-theory-1.jpg": "A kulfi on a stick, served on a banana leaf",
-  "kulfi-theory-2.jpg": "A pistachio kulfi plated with a spoon, garnished with crushed nuts",
-  "kulfi-theory-3.jpg": "A tall glass of falooda layered with vermicelli, rose syrup and kulfi",
-  "kulfi-theory-4.jpg": "A kulfi topped with chopped dry fruits on a decorative plate",
-  "kulfi-theory-5.jpg": "A falooda glass topped with kulfi and garnished with nuts",
-  "preet-da-dhaba-1.jpg": "Sarson da saag with a makki di roti and a dollop of butter, on a steel plate",
-  "preet-da-dhaba-2.jpg": "An aloo paratha with butter and a glass of lassi alongside",
-  "preet-da-dhaba-3.jpg": "A full Punjabi thali with several bowls of curry, rice and bread",
-  "preet-da-dhaba-4.jpg": "Chole bhature - chickpea curry with fried bread, onions and pickle",
-  "preet-da-dhaba-5.jpg": "A glass of lassi topped with malai, served with a piece of barfi",
-  "noodle-nagar-1.jpg": "A plate of chilli garlic noodles tossed with vegetables",
-  "noodle-nagar-2.jpg": "Steamed dumplings arranged in a bamboo basket",
-  "noodle-nagar-3.jpg": "Yellow-wrappered siu mai dumplings in a steamer basket",
-  "noodle-nagar-4.jpg": "Pan-fried dumplings with crisped golden bottoms on a plate",
+  "ludhiana-burrito-1.jpg": "Two kathi-style rolls filled with shredded carrot and onion, open at one end, on a metal plate",
+  "ludhiana-burrito-2.jpg": "A whole wrapped burrito in a basket with tortilla chips, guacamole and salsa, plus a drink",
+  "ludhiana-burrito-3.jpg": "Frankie rolls filled with corn and onion, wrapped in paper, arranged on a wooden board beside a corn cob and lime",
+  "ludhiana-burrito-4.jpg": "A quesadilla cut into wedges with charred spots, chicken and vegetable filling visible at the edges",
+  "ludhiana-burrito-5.jpg": "Kathi rolls filled with spiced paneer, onion and carrot, open at one end, on a purple plate",
+  "copper-ladle-1.jpg": "Butter chicken in a deep orange gravy, garnished with chopped coriander, in a white oval dish",
+  "copper-ladle-2.jpg": "A bowl of butter chicken drizzled with cream and coriander, served with fries and roti",
+  "copper-ladle-3.jpg": "Triangular pieces of garlic naan with charred spots, on a foil-lined plate",
+  "copper-ladle-4.jpg": "A flatbread baking on a long skewer inside a glowing clay tandoor",
+  "copper-ladle-5.jpg": "Mutton rogan josh in a deep red gravy, garnished with almond slivers, served on a patterned plate",
+  "idli-assembly-1.jpg": "Steamed idlis on a banana leaf, with bowls of sambar and coconut chutney, garnished with curry leaves",
+  "idli-assembly-2.jpg": "A rolled dosa on a white plate lined with banana leaf, with small bowls of chutney and sambar",
+  "idli-assembly-3.jpg": "Two steel tumblers of frothy filter coffee served on a dark counter",
+  "idli-assembly-4.jpg": "Two golden fried vadas on an ornate silver plate, with a cup of chutney, fork, coriander and green chillies alongside",
+  "idli-assembly-5.jpg": "A folded crisp dosa on a steel plate with chutney and sambar, beside a glass of lassi",
+  "wok-paper-1.jpg": "Noodles tossed with peppers and spring onion, topped with sesame seeds, in a patterned bowl with chopsticks",
+  "wok-paper-2.jpg": "Deep-fried paneer strips tossed with capsicum, onion and coriander in a dark chilli-garlic sauce",
+  "wok-paper-3.jpg": "Fried vegetable Manchurian balls on toothpicks, tossed in a dark sauce, on a plate with a fork",
+  "wok-paper-4.jpg": "Two whole fried spring rolls on a plate with shredded cabbage, parsley garnish and a dab of mustard",
+  "wok-paper-5.jpg": "Noodles tossed with mushroom and carrot, served over a dark chilli sauce with tomatoes and peppers",
+  "slow-crust-1.jpg": "A Neapolitan pizza with a charred puffy crust, topped with burrata, cherry tomatoes, basil and a pesto drizzle",
+  "slow-crust-2.jpg": "A thin-crust pizza baking directly on the floor of a wood-fired oven beside burning logs",
+  "slow-crust-3.jpg": "A margherita pizza with tomato sauce, mozzarella patches and basil leaves, on a wooden board",
+  "slow-crust-4.jpg": "A pepperoni pizza with melted mozzarella on a decorative plate, with a pizza cutter alongside",
+  "slow-crust-5.jpg": "A person holding a tomato-topped pizza on a wooden peel in front of a lit, arched wood-fired oven",
+  "kulfi-theory-1.jpg": "A plain malai kulfi on a wooden stick, resting on a large green leaf",
+  "kulfi-theory-2.jpg": "A ridged, molded kulfi drizzled with sauce and topped with shredded coconut and chilli flakes, with two spoons on a textured white plate",
+  "kulfi-theory-3.jpg": "A tall glass of falooda layered with fruit, jelly and basil seeds, topped with a scoop of kulfi and a spoon",
+  "kulfi-theory-4.jpg": "Sliced kulfi topped with pistachio and almond slivers and saffron strands, served on a bed of vermicelli on a floral plate",
+  "kulfi-theory-5.jpg": "A glass of pink falooda-style dessert topped with chopped fruit and pomegranate seeds, with a spoon",
+  "preet-da-dhaba-1.jpg": "Sarson da saag in a pink bowl topped with butter, served with two makki di roti on a patterned plate",
+  "preet-da-dhaba-2.jpg": "A stack of parathas topped with butter, served with onion, green chillies and two cups of raita",
+  "preet-da-dhaba-3.jpg": "A plate with papad, onion-tomato salad, two paneer curries, pickled onions and lime, naan visible at the edge",
+  "preet-da-dhaba-4.jpg": "Two fried bhature with dark chole, onion, green chillies and lime on a compartment tray",
+  "preet-da-dhaba-5.jpg": "A steel tumbler of frothy lassi with a wooden stirrer, on a green plate with a napkin",
+  "noodle-nagar-1.jpg": "Noodles topped with chopped coriander, served with a side salad of tomato, cucumber, onion and lime, with chopsticks",
+  "noodle-nagar-2.jpg": "Pleated steamed dumplings arranged in a round bamboo steamer basket",
+  "noodle-nagar-3.jpg": "Open-topped yellow siu mai dumplings with visible filling, in a bamboo steamer",
+  "noodle-nagar-4.jpg": "Pan-fried dumplings with golden-brown seared bottoms, on a paper plate",
   "noodle-nagar-5.jpg": "Translucent har gow dumplings in a bamboo steamer",
-  "sector-32-sushi-1.jpg": "A sushi platter with assorted nigiri and rolls on a dark plate",
-  "sector-32-sushi-2.jpg": "A selection of nigiri sushi arranged on a slate board",
-  "sector-32-sushi-3.jpg": "Sliced maki rolls showing a vegetable filling",
-  "sector-32-sushi-4.jpg": "A sashimi and sushi platter with assorted fish",
-  "sector-32-sushi-5.jpg": "Sushi rolls plated with a garnish, served at a restaurant table",
-  "the-big-tikka-1.jpg": "Orange-marinated paneer tikka cubes on skewers",
-  "the-big-tikka-2.jpg": "Seekh kebabs grilling over an open flame",
-  "the-big-tikka-3.jpg": "Charred tandoori chicken pieces on a white plate",
-  "the-big-tikka-4.jpg": "A sizzling paneer tikka platter with vegetables and a lemon wedge",
-  "the-big-tikka-5.jpg": "A plate of chicken tikka pieces garnished with onion and lemon",
+  "sector-32-sushi-1.jpg": "An assorted platter of nigiri, maki rolls and shrimp on a dark textured plate, with soy sauce and chopsticks nearby",
+  "sector-32-sushi-2.jpg": "An assorted selection of nigiri, gunkan and eel sushi on a cloud-shaped dark plate, with pickled ginger and a bowl of miso soup",
+  "sector-32-sushi-3.jpg": "Vegetable maki rolls filled with cucumber, carrot and avocado, garnished with wasabi and parsley",
+  "sector-32-sushi-4.jpg": "A long platter combining sashimi, maki rolls, nigiri and tamago, with pickled ginger",
+  "sector-32-sushi-5.jpg": "A tempura shrimp roll drizzled with sauce and sesame seeds on a bamboo leaf, beside tamago and salmon nigiri on a blue plate",
+  "the-big-tikka-1.jpg": "Skewers of orange-marinated paneer, capsicum and onion grilling over charcoal",
+  "the-big-tikka-2.jpg": "Three minced-meat seekh kebabs on long skewers, grilling over glowing coals",
+  "the-big-tikka-3.jpg": "Charred tandoori chicken leg pieces garnished with coriander, on a white plate",
+  "the-big-tikka-4.jpg": "Paneer tikka cubes with capsicum and onion on a sizzling cast-iron plate shaped like an animal, with a candle beside it",
+  "the-big-tikka-5.jpg": "Boneless chicken tikka pieces garnished with coriander, on a steel plate with onion, tomato, cucumber, lime and mint chutney",
 };
 
 // ---------------------------------------------------------------------------
@@ -330,6 +330,7 @@ if (existingPhotoCount[0].n > 0) {
   console.log(`Photos already seeded (${existingPhotoCount[0].n} rows), skipped`);
 } else {
   const rows = [];
+  const unmatchedDishes = [];
   for (const credit of credits) {
     const restaurantName = restaurantSlugToName[credit.restaurantSlug];
     const restaurantId = restaurantIdByName[restaurantName];
@@ -337,7 +338,14 @@ if (existingPhotoCount[0].n > 0) {
       console.warn(`No restaurant id for slug "${credit.restaurantSlug}", skipping ${credit.localFile}`);
       continue;
     }
-    const menuItemId = credit.dish ? (menuItemIdByKey.get(`${restaurantId}::${credit.dish}`) ?? null) : null;
+    let menuItemId = null;
+    if (credit.dish) {
+      menuItemId = menuItemIdByKey.get(`${restaurantId}::${credit.dish}`);
+      if (!menuItemId) {
+        unmatchedDishes.push(`${credit.localFile}: "${credit.dish}" at ${restaurantName}`);
+        continue;
+      }
+    }
     const localFileName = credit.localFile.replace("/photos/", "");
     const alt = ALT_TEXT[localFileName] ?? `Photo of a dish at ${restaurantName}`;
     rows.push({
@@ -350,6 +358,13 @@ if (existingPhotoCount[0].n > 0) {
       license: credit.license,
       sourceUrl: credit.sourceUrl,
     });
+  }
+
+  if (unmatchedDishes.length > 0) {
+    console.error("Refusing to insert photos: the following named dishes have no exact menu_items match:");
+    for (const line of unmatchedDishes) console.error(`  ${line}`);
+    console.error("Fix the dish name in public/photos/credits.json (or the menu) and re-run.");
+    process.exit(1);
   }
 
   await sql.transaction(

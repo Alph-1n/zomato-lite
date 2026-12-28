@@ -30,21 +30,21 @@ const MANIFEST = {
     { file: "Rogan Josh.JPG", dish: "Mutton Rogan Josh" },
   ],
   "idli-assembly": [
-    { file: "Idli Sambar-Noida-UP-SP004.jpg", dish: "Plain Idli" },
+    { file: "Idli Sambar-Noida-UP-SP004.jpg", dish: "Plain Idli (4 pc)" },
     { file: "Masala dosa 01.jpg", dish: "Masala Dosa" },
     {
       file:
         "South Indian filter coffee served in traditional stainless steel davara and tumbler at Rameshwaram Cafe in Bengaluru Airport, India.jpg",
       dish: "Filter Coffee",
     },
-    { file: "Medu Vadas.JPG", dish: "Medu Vada" },
+    { file: "Medu Vadas.JPG", dish: "Medu Vada (2 pc)" },
     { file: "Masala Dosa in Banana Leaf with Chutney.jpg", dish: "Mysore Masala Dosa" },
   ],
   "wok-paper": [
     { file: "Hakka Noodles.JPG", dish: "Veg Hakka Noodles" },
-    { file: "Paneer Chilli, Bengaluru (2026) 02.jpg", dish: "Chilli Paneer" },
-    { file: "Gobi Manchurian.jpg", dish: "Veg Manchurian" },
-    { file: "Spring roll 001.jpg", dish: "Spring Rolls" },
+    { file: "Paneer Chilli, Bengaluru (2026) 02.jpg", dish: "Chilli Paneer (Dry)" },
+    { file: "Gobi Manchurian.jpg", dish: "Veg Manchurian (Gravy)" },
+    { file: "Spring roll 001.jpg", dish: "Spring Rolls (4 pc)" },
     { file: "Paneer Chilli with Hakka Noodels.JPG" },
   ],
   "slow-crust": [
@@ -55,7 +55,7 @@ const MANIFEST = {
     { file: "Pizza baking in Wood-fired oven.jpg" },
   ],
   "kulfi-theory": [
-    { file: "Kulfi ice-cream.jpg", dish: "Malai Kulfi" },
+    { file: "Kulfi ice-cream.jpg", dish: "Malai Kulfi (Stick)" },
     { file: "Kulfi de pistatxo.jpg", dish: "Kesar Pista Kulfi" },
     { file: "Falooda Homemade.JPG", dish: "Falooda" },
     { file: "Punjabi Kulfi.JPG", dish: "Dry Fruit Kulfi" },
@@ -91,7 +91,7 @@ const MANIFEST = {
   "the-big-tikka": [
     { file: "Paneer Tikka Kabab.JPG", dish: "Paneer Tikka" },
     { file: "Seekh Kebabs on Fire.JPG", dish: "Seekh Kebab" },
-    { file: "Food-Tandoori-Chicken-3.jpg", dish: "Tandoori Chicken" },
+    { file: "Food-Tandoori-Chicken-3.jpg", dish: "Tandoori Chicken (Full)" },
     { file: "Paneer Tikka (2172840954).jpg", dish: "Paneer Tikka Sizzler" },
     { file: "Chicken Tikka in oven.jpg", dish: "Chicken Tikka" },
   ],
