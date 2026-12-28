@@ -35,11 +35,11 @@ function daysAgo(n) {
 // Data
 
 const NEW_RESTAURANTS = [
-  { name: "Copper Ladle", cuisine: "North Indian", area: "Sector 17" },
-  { name: "Idli Assembly", cuisine: "South Indian", area: "Sector 8" },
-  { name: "Wok Paper", cuisine: "Indo-Chinese", area: "Sector 22" },
-  { name: "Slow Crust", cuisine: "Pizza", area: "Sector 10" },
-  { name: "Kulfi Theory", cuisine: "Desserts", area: "Sector 35" },
+  { name: "Copper Ladle", cuisine: "North Indian", area: "Sarabha Nagar" },
+  { name: "Idli Assembly", cuisine: "South Indian", area: "BRS Nagar" },
+  { name: "Wok Paper", cuisine: "Indo-Chinese", area: "Dugri" },
+  { name: "Slow Crust", cuisine: "Pizza", area: "Pakhowal Road" },
+  { name: "Kulfi Theory", cuisine: "Desserts", area: "Ghumar Mandi" },
 ];
 
 const MENUS = {
@@ -82,6 +82,7 @@ const MENUS = {
     { category: "Starters", name: "Spring Rolls (4 pc)", description: "Crisp rolls filled with cabbage and carrot", price: 160, veg: true },
     { category: "Starters", name: "Honey Chilli Potato", description: "Crisp potato fingers tossed in a sweet-spicy honey glaze", price: 200, veg: true },
     { category: "Mains", name: "Chicken Hakka Noodles", description: "Wok-tossed noodles with chicken, cabbage and spring onion", price: 240, veg: false },
+    { category: "Mains", name: "Veg Hakka Noodles", description: "Wok-tossed noodles with cabbage, carrot and spring onion", price: 200, veg: true },
     { category: "Mains", name: "Chilli Paneer (Dry)", description: "Paneer tossed with capsicum, onion and dark soy", price: 260, veg: true },
     { category: "Mains", name: "Schezwan Fried Rice", description: "Fiery Schezwan sauce wok-fried with egg and vegetables", price: 210, veg: true },
     { category: "Mains", name: "Dragon Chicken", description: "Chicken strips in a spicy Sichuan-style sauce with cashew", price: 290, veg: false },
@@ -113,34 +114,75 @@ const MENUS = {
 
 const RESTAURANT_REVIEWS = {
   "Copper Ladle": [
-    { rating: 5, comment: "Best butter chicken in Sector 17, hands down. Rich without being heavy.", days: 9 },
-    { rating: 4, comment: "Good food but the wait on a Saturday night was close to 40 minutes.", days: 7 },
-    { rating: 3, comment: "Dal makhani was average, a bit too sweet for my taste.", days: 5 },
-    { rating: 5, comment: "Mutton rogan josh was outstanding, proper Kashmiri flavour.", days: 3 },
-    { rating: 4, comment: "Solid everyday North Indian spot. Naan could be hotter.", days: 1 },
+    { rating: 5, comment: "Best butter chicken in Sarabha Nagar, hands down. Rich without being heavy.", days: 19, author: "Rohan Mehta" },
+    { rating: 4, comment: "Good food but the wait on a Saturday night was close to 40 minutes.", days: 17, author: "Simran Kaur" },
+    { rating: 3, comment: "Dal makhani was average, a bit too sweet for my taste.", days: 15, author: null },
+    { rating: 5, comment: "Mutton rogan josh was outstanding, proper Kashmiri flavour.", days: 13, author: "Arjun Sidhu" },
+    { rating: 4, comment: "Solid everyday North Indian spot. Naan could be hotter.", days: 11, author: null },
+    {
+      rating: 5,
+      comment:
+        "ਖਾਣਾ ਬਹੁਤ ਵਧੀਆ ਸੀ, ਖਾਸ ਕਰਕੇ ਦਾਲ ਮਖਣੀ। ਪਰਿਵਾਰ ਨਾਲ ਦੁਬਾਰਾ ਆਵਾਂਗੇ।",
+      days: 9,
+      author: "Gurpreet Singh",
+    },
+    { rating: 2, comment: "Table booked for 8pm, got seated at 8:35. Food was fine once it came, nothing more.", days: 7, author: "Priya Nair" },
+    {
+      rating: 4,
+      comment:
+        "Came here on a friend's recommendation for the tandoori chicken and it did not disappoint — smoky, well marinated, and the laccha paratha alongside was crisp at the edges exactly like it should be. A touch pricier than nearby places but the portion sizes justify it.",
+      days: 5,
+      author: null,
+    },
+    { rating: 5, comment: "Paneer lababdar is the best version of this dish I've had in the city.", days: 3, author: "Karan Bhatia" },
+    { rating: 4, comment: "Consistent quality every time I've ordered. Garlic naan is addictive.", days: 1, author: null },
   ],
   "Idli Assembly": [
-    { rating: 5, comment: "Filter coffee here is the real deal. Dosa was crisp and generous.", days: 6 },
-    { rating: 4, comment: "Good South Indian breakfast, a little salty on the sambar.", days: 4 },
-    { rating: 5, comment: "Mysore masala dosa is addictive. Will be back every week.", days: 2 },
-    { rating: 2, comment: "Service was slow and the idlis were cold when they arrived.", days: 0 },
+    { rating: 5, comment: "Filter coffee here is the real deal. Dosa was crisp and generous.", days: 16, author: "Lakshmi Iyer" },
+    { rating: 4, comment: "Good South Indian breakfast, a little salty on the sambar.", days: 14, author: null },
+    { rating: 5, comment: "Mysore masala dosa is addictive. Will be back every week.", days: 12, author: "Deepak Rao" },
+    { rating: 2, comment: "Service was slow and the idlis were cold when they arrived.", days: 10, author: "Neha Kapoor" },
+    { rating: 4, comment: "Rava kesari is a lovely way to end breakfast. Not too sweet.", days: 8, author: null },
+    { rating: 3, comment: "Uttapam was okay, a bit thick in the centre. Chutneys were great though.", days: 6, author: "Sandeep Verma" },
+    {
+      rating: 5,
+      comment:
+        "This is now my Sunday-morning ritual — the medu vada is light and crisp rather than greasy, the rasam vada actually stays crisp under the broth for a few minutes, and the filter coffee comes out at the right temperature every single time. Worth the short wait.",
+      days: 4,
+      author: "Ritu Menon",
+    },
+    { rating: 4, comment: "Pongal was comforting and well-spiced. Good value for the price.", days: 2, author: null },
+    { rating: 5, comment: "Best idli-sambar combo in BRS Nagar, no contest.", days: 0, author: "Vikram Nambiar" },
   ],
   "Wok Paper": [
-    { rating: 4, comment: "Chilli paneer had the right amount of heat. Portion is generous.", days: 8 },
-    { rating: 3, comment: "Noodles were a bit oily but the flavour was decent.", days: 6 },
-    { rating: 5, comment: "Chicken lollipops are the best in the area, crispy and well spiced.", days: 5 },
-    { rating: 4, comment: "Honey chilli potato is a must try, perfectly balanced.", days: 3 },
-    { rating: 2, comment: "Schezwan fried rice was way too spicy with no warning on the menu.", days: 2 },
-    { rating: 5, comment: "Dragon chicken is incredible, ordering again next week.", days: 0 },
+    { rating: 4, comment: "Chilli paneer had the right amount of heat. Portion is generous.", days: 18, author: "Amandeep Kaur" },
+    { rating: 3, comment: "Noodles were a bit oily but the flavour was decent.", days: 16, author: null },
+    { rating: 5, comment: "Chicken lollipops are the best in the area, crispy and well spiced.", days: 14, author: "Tarun Chopra" },
+    { rating: 4, comment: "Honey chilli potato is a must try, perfectly balanced.", days: 12, author: null },
+    { rating: 2, comment: "Schezwan fried rice was way too spicy with no warning on the menu.", days: 10, author: "Megha Joshi" },
+    { rating: 5, comment: "Dragon chicken is incredible, ordering again next week.", days: 8, author: "Harpreet Singh" },
+    { rating: 4, comment: "Veg Hakka Noodles is a solid vegetarian option, not an afterthought like at most places.", days: 6, author: null },
+    { rating: 3, comment: "Spring rolls were a little soggy by the time they reached our table, but the filling was tasty.", days: 4, author: "Aditya Kulkarni" },
+    { rating: 5, comment: "Sweet corn soup is better than it has any right to be for a starter nobody orders.", days: 2, author: null },
+    { rating: 4, comment: "Reliable Indo-Chinese spot in Dugri, we order from here most weekends.", days: 0, author: "Pooja Sharma" },
   ],
   "Slow Crust": [
-    { rating: 5, comment: "Margherita tastes like something from a proper Italian place, not the usual delivery pizza.", days: 9 },
-    { rating: 4, comment: "Pepperoni classic was good, crust could be a touch crispier.", days: 8 },
-    { rating: 3, comment: "Pizza arrived lukewarm, taste was fine otherwise.", days: 6 },
-    { rating: 5, comment: "Peri peri paneer pizza is unique and genuinely delicious.", days: 5 },
-    { rating: 4, comment: "Choco lava pizza for dessert is a fun gimmick that actually works.", days: 4 },
-    { rating: 1, comment: "Order was wrong twice in a row, very frustrating.", days: 2 },
-    { rating: 4, comment: "BBQ chicken pizza is a solid weekend order.", days: 0 },
+    { rating: 5, comment: "Margherita tastes like something from a proper Italian place, not the usual delivery pizza.", days: 19, author: "Rahul Kapoor" },
+    { rating: 4, comment: "Pepperoni classic was good, crust could be a touch crispier.", days: 17, author: null },
+    { rating: 3, comment: "Pizza arrived lukewarm, taste was fine otherwise.", days: 15, author: "Isha Thakur" },
+    { rating: 5, comment: "Peri peri paneer pizza is unique and genuinely delicious.", days: 13, author: "Manpreet Brar" },
+    { rating: 4, comment: "Choco lava pizza for dessert is a fun gimmick that actually works.", days: 11, author: null },
+    { rating: 1, comment: "Order was wrong twice in a row, very frustrating.", days: 9, author: "Sameer Dutta" },
+    { rating: 4, comment: "BBQ chicken pizza is a solid weekend order.", days: 7, author: null },
+    {
+      rating: 5,
+      comment:
+        "Pakhowal Road needed a wood-fired place like this. The Farmhouse pizza has a genuinely blistered crust, the four cheese doesn't drown in oil the way most do, and the garlic bread sticks disappear before the pizza even arrives. Delivery held up well too — still hot at our door.",
+      days: 5,
+      author: "Divya Ranganathan",
+    },
+    { rating: 3, comment: "Decent but a bit overpriced for the portion size.", days: 3, author: null },
+    { rating: 4, comment: "Four cheese pizza is rich, share it between two people at most.", days: 1, author: "Yusuf Ali" },
   ],
   // Kulfi Theory deliberately has none, so the empty state on the list and
   // the detail page is real, not staged.
@@ -180,7 +222,10 @@ await sql`
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )
 `;
-console.log("Tables ready: menu_items, dish_reviews");
+await sql`ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS description TEXT`;
+await sql`ALTER TABLE reviews ADD COLUMN IF NOT EXISTS author_name TEXT`;
+await sql`ALTER TABLE dish_reviews ADD COLUMN IF NOT EXISTS author_name TEXT`;
+console.log("Tables ready: menu_items, dish_reviews. Columns ready: restaurants.description, reviews.author_name, dish_reviews.author_name");
 
 // 2. Restaurants - guarded by name
 
@@ -249,8 +294,8 @@ for (const [name, reviews] of Object.entries(RESTAURANT_REVIEWS)) {
   await sql.transaction(
     reviews.map(
       (review) => sql`
-        INSERT INTO reviews (restaurant_id, rating, comment, created_at)
-        VALUES (${restaurantId}, ${review.rating}, ${review.comment}, ${daysAgo(review.days)})
+        INSERT INTO reviews (restaurant_id, rating, comment, created_at, author_name)
+        VALUES (${restaurantId}, ${review.rating}, ${review.comment}, ${daysAgo(review.days)}, ${review.author ?? null})
       `,
     ),
   );
