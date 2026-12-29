@@ -80,8 +80,8 @@ export function MenuIcon({ size = 20, className }: IconProps) {
 export function VegMarkIcon({ size = 14, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" className={className} aria-hidden="true">
-      <rect x="1" y="1" width="14" height="14" rx="2" fill="none" stroke="#1f5b43" strokeWidth="1.3" />
-      <circle cx="8" cy="8" r="3.3" fill="#1f5b43" />
+      <rect x="1" y="1" width="14" height="14" rx="2" fill="none" stroke="var(--leaf)" strokeWidth="1.3" />
+      <circle cx="8" cy="8" r="3.3" fill="var(--leaf)" />
     </svg>
   );
 }
@@ -89,8 +89,8 @@ export function VegMarkIcon({ size = 14, className }: IconProps) {
 export function NonVegMarkIcon({ size = 14, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" className={className} aria-hidden="true">
-      <rect x="1" y="1" width="14" height="14" rx="2" fill="none" stroke="#9c3a30" strokeWidth="1.3" />
-      <path d="M8 3.6 L12.6 11.4 L3.4 11.4 Z" fill="#9c3a30" />
+      <rect x="1" y="1" width="14" height="14" rx="2" fill="none" stroke="var(--error)" strokeWidth="1.3" />
+      <path d="M8 3.6 L12.6 11.4 L3.4 11.4 Z" fill="var(--error)" />
     </svg>
   );
 }
