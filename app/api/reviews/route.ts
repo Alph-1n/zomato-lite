@@ -3,7 +3,7 @@ import { getSql } from "@/lib/db";
 
 // POST /api/reviews
 //
-// In:  { "restaurantId": 1, "rating": 4, "comment": "Good, but slow service" }
+// In:  { "restaurantId": 1, "rating": 4, "comment": "Good, but slow service", "authorName": "Priya" }
 // Out: { "success": true, "reviewId": 104 }           201
 //      { "error": "<plain English reason>" }          400
 //
@@ -21,10 +21,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const { restaurantId, rating, comment } = (body ?? {}) as {
+  const { restaurantId, rating, comment, authorName } = (body ?? {}) as {
     restaurantId?: unknown;
     rating?: unknown;
     comment?: unknown;
+    authorName?: unknown;
   };
 
   // Check 1 — rating is a whole number from 1 to 5.
@@ -48,7 +49,16 @@ export async function POST(request: Request) {
     );
   }
 
-  // Check 3 — the restaurant actually exists. This one needs the database.
+  // Check 3 — an optional name, trimmed, capped at a sane length.
+  if (authorName !== undefined && authorName !== null && typeof authorName !== "string") {
+    return NextResponse.json({ error: "Name must be text." }, { status: 400 });
+  }
+  const trimmedName = typeof authorName === "string" ? authorName.trim() : "";
+  if (trimmedName.length > 80) {
+    return NextResponse.json({ error: "Name must be 80 characters or fewer." }, { status: 400 });
+  }
+
+  // Check 4 — the restaurant actually exists. This one needs the database.
   if (typeof restaurantId !== "number" || !Number.isInteger(restaurantId)) {
     return NextResponse.json(
       { error: "restaurantId must be a whole number." },
@@ -70,11 +80,11 @@ export async function POST(request: Request) {
       );
     }
 
-    // All three checks passed. Write exactly one row, and nothing else.
+    // All checks passed. Write exactly one row, and nothing else.
     // No average is updated anywhere, because no average is stored anywhere.
     const inserted = await sql`
-      INSERT INTO reviews (restaurant_id, rating, comment)
-      VALUES (${restaurantId}, ${rating}, ${comment.trim()})
+      INSERT INTO reviews (restaurant_id, rating, comment, author_name)
+      VALUES (${restaurantId}, ${rating}, ${comment.trim()}, ${trimmedName.length > 0 ? trimmedName : null})
       RETURNING id
     `;
 

@@ -1,44 +1,17 @@
-// A quiet placeholder shaped exactly like the real page - same grid areas,
-// same rough proportions - so nothing jumps when the real content arrives.
 export function RestaurantSkeleton() {
   return (
-    <div
-      className="restaurant-grid mx-auto max-w-[1120px] px-6 py-10 lg:px-10 lg:py-14"
-      aria-hidden="true"
-    >
-      <div style={{ gridArea: "header" }} className="rounded-2xl bg-field/60 p-8">
-        <div className="h-9 w-56 animate-pulse rounded-md bg-surface/70" />
-        <div className="mt-3 h-4 w-40 animate-pulse rounded-md bg-surface/50" />
+    <main className="mx-auto max-w-[1200px] animate-pulse px-4 py-8 sm:px-6 lg:px-10">
+      <div className="h-[220px] w-full rounded-xl bg-tint sm:h-[420px]" />
+      <div className="mt-6 h-8 w-1/2 rounded bg-tint" />
+      <div className="mt-3 h-4 w-1/3 rounded bg-tint" />
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
+        <div className="flex flex-col gap-4">
+          <div className="h-24 w-full rounded-xl bg-tint" />
+          <div className="h-24 w-full rounded-xl bg-tint" />
+          <div className="h-24 w-full rounded-xl bg-tint" />
+        </div>
+        <div className="h-48 w-full rounded-xl bg-tint" />
       </div>
-
-      <div
-        style={{ gridArea: "left" }}
-        className="hidden flex-col gap-10 lg:flex"
-      >
-        <div className="h-24 w-28 animate-pulse rounded-md bg-edge/15" />
-        <div className="h-48 animate-pulse rounded-md bg-edge/10" />
-      </div>
-
-      <div
-        style={{ gridArea: "rating" }}
-        className="h-24 w-28 animate-pulse rounded-md bg-edge/15 lg:hidden"
-      />
-
-      <div
-        style={{ gridArea: "composer" }}
-        className="h-44 animate-pulse rounded-2xl bg-edge/10"
-      />
-
-      <div
-        style={{ gridArea: "breakdown" }}
-        className="h-48 animate-pulse rounded-md bg-edge/10 lg:hidden"
-      />
-
-      <div style={{ gridArea: "reviews" }} className="flex flex-col gap-4">
-        <div className="h-20 animate-pulse rounded-xl bg-edge/10" />
-        <div className="h-20 animate-pulse rounded-xl bg-edge/10" />
-        <div className="h-20 animate-pulse rounded-xl bg-edge/10" />
-      </div>
-    </div>
+    </main>
   );
 }

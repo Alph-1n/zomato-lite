@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
-import { Baloo_Paaji_2, Mukta_Mahee } from "next/font/google";
+import { Figtree, Mukta_Mahee } from "next/font/google";
+import { Header } from "@/app/components/header";
+import { Footer } from "@/app/components/footer";
 import "./globals.css";
 
-// Both faces were drawn for Gurmukhi as well as Latin, so a review written
-// in Punjabi renders correctly, not just one typed in English.
-const baloo = Baloo_Paaji_2({
-  subsets: ["latin", "gurmukhi"],
-  weight: ["500", "600", "700"],
-  variable: "--font-baloo",
+// Figtree carries the Latin type; Mukta Mahee is its fallback so a review
+// written in Gurmukhi script still renders correctly, not as tofu boxes.
+const figtree = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-figtree",
 });
 
 const mukta = Mukta_Mahee({
   subsets: ["latin", "gurmukhi"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-mukta",
 });
 
 export const metadata: Metadata = {
   title: "Zomato Lite",
-  description: "Reviews for Ludhiana Burrito",
+  description: "Restaurants in Ludhiana - photos, menus and real reviews.",
 };
 
 export default function RootLayout({
@@ -28,8 +30,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${baloo.variable} ${mukta.variable} antialiased`}>
+      <body className={`${figtree.variable} ${mukta.variable} antialiased`}>
+        <Header />
         {children}
+        <Footer />
       </body>
     </html>
   );

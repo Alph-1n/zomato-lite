@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { StarRow } from "./star-row";
+import { useState } from "react";
+import { StarRow } from "@/app/components/star-row";
 import { formatDate } from "@/lib/format";
-import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 import type { Review } from "@/lib/types";
 
 // Past this many characters, a review is clamped with "Read more" instead
@@ -11,76 +10,65 @@ import type { Review } from "@/lib/types";
 // component never forces a minimum height.
 const CLAMP_THRESHOLD = 280;
 
+function highlight(text: string, query: string) {
+  const q = query.trim();
+  if (q.length === 0) return text;
+  const index = text.toLowerCase().indexOf(q.toLowerCase());
+  if (index === -1) return text;
+  const end = index + q.length;
+  return (
+    <>
+      {text.slice(0, index)}
+      <mark className="bg-tint font-semibold text-leaf">{text.slice(index, end)}</mark>
+      {text.slice(end)}
+    </>
+  );
+}
+
 export function ReviewCard({
   review,
-  highlighted = false,
-  animateIn = false,
+  highlightQuery = "",
 }: {
   review: Review;
-  highlighted?: boolean;
-  // True only for the two cards a just-posted review moved: the new
-  // highlight, and the previous latest review settling into the list
-  // beneath it. Purpose: spatial consistency - showing where each one came
-  // from, not decoration on an ordinary page view.
-  animateIn?: boolean;
+  highlightQuery?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const isLong = review.comment.length > CLAMP_THRESHOLD;
-  const articleRef = useRef<HTMLElement | null>(null);
-  const reduceMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (!animateIn || !articleRef.current) return;
-    if (reduceMotion) {
-      // Fewer and gentler, not zero: a short fade instead of the slide.
-      articleRef.current.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 150,
-        easing: "ease",
-      });
-      return;
-    }
-    articleRef.current.animate(
-      [
-        { transform: "translateY(-10px)", opacity: 0 },
-        { transform: "translateY(0)", opacity: 1 },
-      ],
-      { duration: 250, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
-    );
-    // Only ever plays once, right when this exact card mounts in this
-    // exact spot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const displayName = review.authorName && review.authorName.trim().length > 0 ? review.authorName : "Guest";
 
   return (
-    <article
-      ref={articleRef}
-      className={highlighted ? "rounded-xl bg-field px-5 py-5" : "py-5"}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <StarRow value={review.rating} size={14} />
-        <time
-          className="shrink-0 text-xs tabular-nums text-muted"
-          dateTime={review.createdAt}
-        >
-          {formatDate(review.createdAt)}
-        </time>
+    <article className="flex gap-3 py-5">
+      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-tint text-[14px] font-semibold text-leaf">
+        {displayName.charAt(0).toUpperCase()}
       </div>
-      <p
-        className={`mt-2 leading-relaxed text-ink [overflow-wrap:anywhere] ${
-          highlighted ? "text-[17px]" : "text-[15px]"
-        } ${isLong && !expanded ? "line-clamp-6" : ""}`}
-      >
-        {review.comment}
-      </p>
-      {isLong && (
-        <button
-          type="button"
-          onClick={() => setExpanded((value) => !value)}
-          className="hover-leaf-text press-feedback-simple mt-1 text-sm font-medium text-leaf outline-none"
+
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="text-[14px] font-medium text-ink">{displayName}</span>
+          <time className="shrink-0 text-[12px] tabular-nums text-muted" dateTime={review.createdAt}>
+            {formatDate(review.createdAt)}
+          </time>
+        </div>
+        <div className="mt-1">
+          <StarRow value={review.rating} size={14} />
+        </div>
+        <p
+          className={`mt-2 leading-relaxed text-ink [overflow-wrap:anywhere] text-[15px] ${
+            isLong && !expanded ? "line-clamp-6" : ""
+          }`}
         >
-          {expanded ? "Show less" : "Read more"}
-        </button>
-      )}
+          {highlight(review.comment, highlightQuery)}
+        </p>
+        {isLong && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            className="hover-leaf-text press-feedback-simple mt-1 text-[13px] font-medium text-leaf outline-none"
+          >
+            {expanded ? "Show less" : "Read more"}
+          </button>
+        )}
+      </div>
     </article>
   );
 }

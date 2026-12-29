@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { StarPicker } from "./star-picker";
 import { RATING_WORDS } from "@/lib/format";
 import { usePointerPress } from "@/lib/use-pointer-press";
@@ -11,18 +10,16 @@ type ErrorState = { kind: "validation" | "connection"; message: string } | null;
 
 export function ReviewComposer({
   restaurantId,
-  mode,
   onPosted,
 }: {
   restaurantId: number;
-  mode: "inline" | "standalone";
   onPosted?: () => void;
 }) {
-  const router = useRouter();
   const reduceMotion = usePrefersReducedMotion();
   const submitPress = usePointerPress();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
+  const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ErrorState>(null);
   const [posted, setPosted] = useState(false);
@@ -57,7 +54,7 @@ export function ReviewComposer({
       response = await fetch("/api/reviews", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ restaurantId, rating, comment }),
+        body: JSON.stringify({ restaurantId, rating, comment, authorName: name.trim() || undefined }),
       });
     } catch {
       setSubmitting(false);
@@ -82,16 +79,6 @@ export function ReviewComposer({
     }
 
     setSubmitting(false);
-
-    if (mode === "standalone") {
-      // The restaurant page reads ?posted=1 to know a review just landed,
-      // so this flow gets the same acknowledgment (the new flower stitches
-      // in, a confirmation note shows) as posting inline does - not just a
-      // silent redirect.
-      router.push(`/restaurant/${restaurantId}?posted=1`);
-      return;
-    }
-
     setPosted(true);
     onPosted?.();
   }
@@ -100,33 +87,42 @@ export function ReviewComposer({
     setPosted(false);
     setRating(0);
     setComment("");
+    setName("");
     setError(null);
+  }
+
+  function rateADish() {
+    document.getElementById("menu")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   if (posted) {
     return (
-      <div
-        role="status"
-        className="rounded-2xl border border-edge/25 bg-surface p-6 text-center"
-      >
-        <p className="font-display text-lg font-semibold text-leaf">
-          Thanks, your review is live
-        </p>
-        <button
-          ref={writeAnotherRef}
-          type="button"
-          onClick={writeAnother}
-          className="hover-leaf-text press-feedback-simple mt-3 text-sm font-medium text-leaf underline underline-offset-2 outline-none"
-        >
-          Write another review
-        </button>
+      <div role="status" className="rounded-2xl border border-hairline bg-surface p-6 text-center">
+        <p className="text-[18px] font-semibold text-leaf">Thanks, your review is live</p>
+        <div className="mt-3 flex items-center justify-center gap-4">
+          <button
+            ref={writeAnotherRef}
+            type="button"
+            onClick={writeAnother}
+            className="hover-leaf-text press-feedback-simple text-[14px] font-medium text-leaf underline underline-offset-2 outline-none"
+          >
+            Write another review
+          </button>
+          <button
+            type="button"
+            onClick={rateADish}
+            className="hover-leaf-text press-feedback-simple text-[14px] font-medium text-leaf underline underline-offset-2 outline-none"
+          >
+            Rate a dish you had
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="rounded-2xl border border-edge/25 bg-surface p-6">
-      <p aria-live="polite" className="font-display text-xl font-semibold text-ink">
+    <div className="rounded-2xl border border-hairline bg-surface p-6">
+      <p aria-live="polite" className="text-[18px] font-semibold text-ink">
         {rating > 0 ? RATING_WORDS[rating] : "How was your meal?"}
       </p>
 
@@ -143,10 +139,6 @@ export function ReviewComposer({
         style={
           reduceMotion
             ? {
-                // Fewer and gentler, not zero: the row still opens
-                // instantly (no growth to watch), but a short opacity
-                // fade replaces the motion instead of the content simply
-                // appearing with no transition at all.
                 display: "grid",
                 gridTemplateRows: rating > 0 ? "1fr" : "0fr",
                 visibility: rating > 0 ? "visible" : "hidden",
@@ -166,28 +158,41 @@ export function ReviewComposer({
         }
       >
         <div className="overflow-hidden">
-          <div className="mt-5">
-            <label htmlFor="review-comment" className="sr-only">
-              Your review
-            </label>
-            <textarea
-              id="review-comment"
-              rows={4}
-              tabIndex={rating > 0 ? 0 : -1}
-              value={comment}
-              onChange={(event) => setComment(event.target.value)}
-              placeholder="What did you eat? How was it?"
-              className="w-full resize-none rounded-xl border border-edge/40 bg-ground px-4 py-3 text-[17px] leading-relaxed text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
-            />
+          <div className="mt-5 flex flex-col gap-3">
+            <div>
+              <label htmlFor="review-comment" className="sr-only">
+                Your review
+              </label>
+              <textarea
+                id="review-comment"
+                rows={4}
+                tabIndex={rating > 0 ? 0 : -1}
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
+                placeholder="What did you eat? How was it?"
+                className="w-full resize-none rounded-xl border border-input-border bg-surface px-4 py-3 text-[16px] leading-relaxed text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
+              />
+            </div>
+            <div>
+              <label htmlFor="review-name" className="sr-only">
+                Your name (optional)
+              </label>
+              <input
+                id="review-name"
+                type="text"
+                tabIndex={rating > 0 ? 0 : -1}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Your name (optional)"
+                className="w-full rounded-xl border border-input-border bg-surface px-4 py-2.5 text-[15px] text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
+              />
+            </div>
           </div>
         </div>
       </div>
 
       {error && (
-        <div
-          role="alert"
-          className="mt-4 rounded-lg bg-error/10 px-4 py-3 text-[15px] text-error"
-        >
+        <div role="alert" className="mt-4 rounded-lg bg-error/10 px-4 py-3 text-[14px] text-error">
           <p>{error.message}</p>
           {error.kind === "connection" && (
             <button
@@ -207,13 +212,11 @@ export function ReviewComposer({
         disabled={!canSubmit}
         data-pressed={submitPress.pressed}
         {...submitPress.bind}
-        className="press-feedback mt-5 w-full rounded-xl px-5 py-3 text-[15px] font-medium outline-none transition-colors duration-150 disabled:cursor-not-allowed enabled:bg-leaf enabled:text-white disabled:bg-field disabled:text-leaf"
+        className="press-feedback pill mt-5 w-full px-5 py-3 text-[15px] font-medium outline-none transition-colors duration-150 disabled:cursor-not-allowed enabled:bg-leaf enabled:text-white disabled:bg-tint disabled:text-muted"
       >
         {submitting ? "Posting…" : "Submit review"}
       </button>
-      {missing && !submitting && (
-        <p className="mt-2 text-sm text-muted">{missing}</p>
-      )}
+      {missing && !submitting && <p className="mt-2 text-[13px] text-muted">{missing}</p>}
     </div>
   );
 }

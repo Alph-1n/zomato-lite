@@ -4,9 +4,10 @@ import { useRef } from "react";
 import { RATING_WORDS } from "@/lib/format";
 import { usePointerPress } from "@/lib/use-pointer-press";
 
-// The rating control in the composer, built as a real radio group: arrow
-// keys move the selection, a screen reader hears "4 of 5 stars, Very good",
-// and every star is at least 44px so it is easy to tap.
+// The rating control used by both the review composer and the dish-rating
+// form, built as a real radio group: arrow keys move the selection, a
+// screen reader hears "4 of 5 stars, Very good", and every star is at
+// least 44px so it is easy to tap.
 
 const STAR_PATH =
   "M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z";
@@ -44,13 +45,13 @@ function StarButton({
       onKeyDown={onKeyDown}
       data-pressed={press.pressed}
       {...press.bind}
-      className="hover-field press-feedback grid h-11 w-11 place-items-center rounded-xl outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--leaf)] focus-visible:ring-offset-2"
+      className="hover-tint press-feedback grid h-11 w-11 place-items-center rounded-xl outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2"
     >
       <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d={STAR_PATH}
-          fill={filled ? "var(--mustard)" : "none"}
-          stroke={filled ? "var(--mustard-line)" : "var(--edge)"}
+          fill={filled ? "var(--star)" : "none"}
+          stroke={filled ? "var(--star-outline)" : "var(--input-border)"}
           strokeWidth={filled ? 1.2 : 1.8}
           strokeLinejoin="round"
           style={{ transition: "fill 160ms ease, stroke 160ms ease" }}

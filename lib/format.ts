@@ -4,12 +4,13 @@
 export const RATING_WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"] as const;
 
 export function ratingWord(rating: number): string {
-  return RATING_WORDS[rating] ?? "";
+  const rounded = Math.round(rating);
+  return RATING_WORDS[rounded] ?? "";
 }
 
 // Always rendered in India time, regardless of the visitor's own device
-// timezone - the restaurant is in Ludhiana, and a timestamp that moved with
-// the reader would be a different fact each time.
+// timezone - the restaurants are in Ludhiana, and a timestamp that moved
+// with the reader would be a different fact each time.
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -18,4 +19,13 @@ export function formatDate(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   });
+}
+
+export function formatPrice(priceInr: number): string {
+  return `₹${priceInr}`;
+}
+
+export function truncate(text: string, max: number): string {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max).trimEnd()}…`;
 }

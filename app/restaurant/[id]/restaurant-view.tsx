@@ -3,16 +3,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { StitchBand } from "@/app/components/stitch-band";
+import Image from "next/image";
+import { RestaurantGallery } from "@/app/components/restaurant-gallery";
+import { StickySectionNav } from "@/app/components/sticky-section-nav";
+import { StarRow } from "@/app/components/star-row";
 import { RatingSummary } from "@/app/components/rating-summary";
 import { RatingBreakdown } from "@/app/components/rating-breakdown";
-import { SortSelect } from "@/app/components/sort-select";
+import { ReviewSortSelect } from "@/app/components/review-sort-select";
 import { ReviewCard } from "@/app/components/review-card";
 import { ReviewComposer } from "@/app/components/review-composer";
+import { MenuSection } from "@/app/components/menu-section";
+import { DishRail } from "@/app/components/dish-rail";
 import { RestaurantSkeleton } from "@/app/components/restaurant-skeleton";
-import { HollySprig } from "@/app/components/holly-sprig";
-import { parseViewParams } from "@/lib/view-params";
-import type { RestaurantData, SortKey } from "@/lib/types";
+import { PhotoViewer } from "@/app/components/photo-viewer";
+import { VegMarkIcon, SearchIcon } from "@/app/components/icons";
+import { parseReviewParams } from "@/lib/view-params";
+import { PRICE_LABEL } from "@/lib/types";
+import type { RestaurantDetail, ReviewSortKey, TopDish } from "@/lib/types";
 
 type Status = "loading" | "ready" | "not-found" | "server-error";
 
@@ -24,73 +31,49 @@ export function RestaurantView({
   initialRating,
 }: {
   restaurantId: number;
-  initialData: RestaurantData | null;
+  initialData: RestaurantDetail | null;
   initialStatus: "ready" | "not-found" | "server-error";
-  initialSort: SortKey;
+  initialSort: ReviewSortKey;
   initialRating: number | null;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Sort and filter live in the URL, not in component state, so a shared
-  // link opens on the right view and the browser's Back button genuinely
-  // steps back through them.
   const { sort, ratingFilter } = useMemo(() => {
-    const parsed = parseViewParams(searchParams.get("sort"), searchParams.get("rating"));
-    if (!parsed.ok) return { sort: "newest" as SortKey, ratingFilter: null };
+    const parsed = parseReviewParams(searchParams.get("sort"), searchParams.get("rating"));
+    if (!parsed.ok) return { sort: "newest" as ReviewSortKey, ratingFilter: null };
     return { sort: parsed.sort, ratingFilter: parsed.rating };
   }, [searchParams]);
 
-  // The server already fetched the view matching the URL it was asked for,
-  // so the very first render shows real content - no skeleton flash on a
-  // normal page load.
-  const [data, setData] = useState<RestaurantData | null>(initialData);
+  const [data, setData] = useState<RestaurantDetail | null>(initialData);
   const [status, setStatus] = useState<Status>(initialStatus);
+  const [reviewSearch, setReviewSearch] = useState("");
+  const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
-  // True for ~900ms right after a review posts - the window during which
-  // the rating summary, breakdown bars, cloth and the two moved review
-  // cards are allowed their one showpiece animation.
-  const [justPosted, setJustPosted] = useState(false);
+  const highlightDishId = (() => {
+    const raw = searchParams.get("dish");
+    return raw ? Number(raw) : null;
+  })();
 
-  // Read synchronously (not from state) so it is correct on the very first
-  // render - StitchBand needs this exact value, before any effect has had
-  // a chance to run, to know whether to let its newest flower animate in.
-  const arrivedFromPost = searchParams.get("posted") === "1";
+  const [composerOpen, setComposerOpen] = useState(searchParams.get("review") === "1");
+  const hasHandledReviewParam = useRef(false);
 
-  // True for a few seconds after that arrival. The standalone /review page
-  // has no on-page "Thanks" card of its own (it navigates away before one
-  // could show), so this gives that flow the same acknowledgment the
-  // inline composer gets, instead of a silent landing.
-  const [showArrivalBanner, setShowArrivalBanner] = useState(false);
-
-  // True briefly after a post resets an active filter/sort, so that reset
-  // is explained rather than looking like the filter cleared itself.
-  const [showResetNotice, setShowResetNotice] = useState(false);
-
-  // Runs once, only to catch a one-time arrival signal in the URL - must
-  // not re-fire on the URL changes this same effect (or any later sort/
-  // filter change) goes on to make.
   useEffect(() => {
-    if (!arrivedFromPost) return;
-    setShowArrivalBanner(true);
+    if (hasHandledReviewParam.current) return;
+    if (searchParams.get("review") !== "1") return;
+    hasHandledReviewParam.current = true;
+    setComposerOpen(true);
     const params = new URLSearchParams(searchParams.toString());
-    params.delete("posted");
+    params.delete("review");
     const query = params.toString();
-    router.replace(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
-    const timer = window.setTimeout(() => setShowArrivalBanner(false), 4000);
-    return () => window.clearTimeout(timer);
+    router.replace(`${pathname}${query ? `?${query}` : ""}#reviews`, { scroll: false });
+    document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const isDefaultView = sort === "newest" && ratingFilter === null;
-
   const load = useCallback(
-    async (
-      currentSort: SortKey,
-      currentRating: number | null,
-      opts?: { markPosted?: boolean },
-    ) => {
+    async (currentSort: ReviewSortKey, currentRating: number | null) => {
       setStatus("loading");
       const params = new URLSearchParams();
       if (currentSort !== "newest") params.set("sort", currentSort);
@@ -98,83 +81,46 @@ export function RestaurantView({
       const query = params.toString();
 
       try {
-        const response = await fetch(
-          `/api/restaurants/${restaurantId}${query ? `?${query}` : ""}`,
-        );
+        const response = await fetch(`/api/restaurants/${restaurantId}${query ? `?${query}` : ""}`);
         if (response.status === 404) {
           setStatus("not-found");
-          setJustPosted(false);
           return;
         }
         if (!response.ok) {
           setStatus("server-error");
-          setJustPosted(false);
           return;
         }
-        const body = (await response.json()) as RestaurantData;
+        const body = (await response.json()) as RestaurantDetail;
         setData(body);
         setStatus("ready");
-        if (opts?.markPosted) {
-          setJustPosted(true);
-          window.setTimeout(() => setJustPosted(false), 900);
-        } else {
-          setJustPosted(false);
-        }
       } catch {
         setStatus("server-error");
-        setJustPosted(false);
       }
     },
     [restaurantId],
   );
 
-  // Set by handlePosted when resetting an active filter/sort also requires
-  // a URL change - carries the "this fetch is the post-review one" flag
-  // through to the effect that change triggers, so there is still exactly
-  // one fetch, not two.
-  const pendingMarkPosted = useRef(false);
-
-  // The server already loaded the view matching the URL once. Skip the
-  // very first effect run when nothing has changed since then, so a
-  // normal page load does not immediately re-fetch data it already has.
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
-      if (
-        sort === initialSort &&
-        ratingFilter === initialRating &&
-        initialStatus !== "server-error"
-      ) {
+      if (sort === initialSort && ratingFilter === initialRating && initialStatus !== "server-error") {
         return;
       }
     }
-    const markPosted = pendingMarkPosted.current;
-    pendingMarkPosted.current = false;
-    load(sort, ratingFilter, { markPosted });
+    load(sort, ratingFilter);
   }, [load, sort, ratingFilter, initialSort, initialRating, initialStatus]);
 
-  function updateView(nextSort: SortKey, nextRating: number | null) {
+  function updateView(nextSort: ReviewSortKey, nextRating: number | null) {
     const params = new URLSearchParams();
     if (nextSort !== "newest") params.set("sort", nextSort);
     if (nextRating !== null) params.set("rating", String(nextRating));
     const query = params.toString();
-    router.push(`${pathname}${query ? `?${query}` : ""}`, { scroll: false });
+    router.push(`${pathname}${query ? `?${query}` : ""}#reviews`, { scroll: false });
   }
 
   function handlePosted() {
-    // The new review has to be visible, so a stale filter or sort cannot
-    // hide it. When that means resetting a filter or sort the visitor
-    // chose, say so briefly rather than letting it look like it cleared
-    // itself.
-    if (isDefaultView) {
-      load("newest", null, { markPosted: true });
-    } else {
-      setShowResetNotice(true);
-      window.setTimeout(() => setShowResetNotice(false), 4000);
-      pendingMarkPosted.current = true;
-      updateView("newest", null);
-    }
+    load(sort, ratingFilter);
   }
 
   if (status === "loading" && !data) {
@@ -185,10 +131,7 @@ export function RestaurantView({
     return (
       <main className="mx-auto max-w-[560px] px-6 py-24 text-center">
         <p className="text-[17px] text-ink">We could not find that restaurant.</p>
-        <Link
-          href="/"
-          className="hover-leaf-text press-feedback-simple mt-4 inline-block text-sm font-medium text-leaf underline underline-offset-2"
-        >
+        <Link href="/" className="hover-leaf-text press-feedback-simple mt-4 inline-block text-[14px] font-medium text-leaf underline underline-offset-2">
           ← All restaurants
         </Link>
       </main>
@@ -202,7 +145,7 @@ export function RestaurantView({
         <button
           type="button"
           onClick={() => load(sort, ratingFilter)}
-          className="hover-leaf-text press-feedback-simple mt-4 text-sm font-medium text-leaf underline underline-offset-2 outline-none"
+          className="hover-leaf-text press-feedback-simple mt-4 text-[14px] font-medium text-leaf underline underline-offset-2 outline-none"
         >
           Try again
         </button>
@@ -210,154 +153,266 @@ export function RestaurantView({
     );
   }
 
-  if (!data) {
-    return <RestaurantSkeleton />;
-  }
+  if (!data) return <RestaurantSkeleton />;
 
-  const showLatestHighlight = isDefaultView && data.latestReview !== null;
+  const filteredReviews = data.reviews.filter((r) =>
+    reviewSearch.trim().length === 0 ? true : r.comment.toLowerCase().includes(reviewSearch.trim().toLowerCase()),
+  );
   const noMatches = ratingFilter !== null && data.reviews.length === 0;
 
+  const allPhotoDishes: TopDish[] = data.topDishes.map((d) => ({
+    id: d.id,
+    name: d.name,
+    restaurantId: data.id,
+    restaurantName: data.name,
+    priceInr: d.priceInr,
+    isVeg: d.isVeg,
+    averageRating: d.averageRating ?? 0,
+    starValue: d.starValue,
+    photo: d.photo,
+    alt: d.alt,
+  }));
+
   return (
-    <main className="mx-auto max-w-[1120px] px-6 py-10 lg:px-10 lg:py-14">
-      <Link
-        href="/"
-        className="hover-leaf-text mb-6 inline-block text-sm text-muted underline underline-offset-2"
-      >
-        ← All restaurants
-      </Link>
+    <main className="mx-auto max-w-[1200px] px-4 pb-24 pt-6 sm:px-6 sm:pb-16 lg:px-10">
+      <p className="text-[13px] text-muted">
+        <Link href="/" className="hover-leaf-text">
+          Home
+        </Link>{" "}
+        <span aria-hidden="true">›</span>{" "}
+        <Link href="/" className="hover-leaf-text">
+          Ludhiana
+        </Link>{" "}
+        <span aria-hidden="true">›</span> {data.name}
+      </p>
 
-      {showArrivalBanner && (
-        <p
-          role="status"
-          className="mb-6 rounded-xl bg-field px-5 py-3 text-[15px] font-medium text-leaf"
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+        <h1 className="page-title text-ink">{data.name}</h1>
+        <button
+          type="button"
+          onClick={() => {
+            setComposerOpen(true);
+            document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+          className="press-feedback pill hidden bg-leaf px-5 py-2.5 text-[14px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 sm:inline-block"
         >
-          Thanks, your review is live.
-        </p>
-      )}
+          Write a review
+        </button>
+      </div>
 
-      <div className="restaurant-grid">
-        <header style={{ gridArea: "header" }} className="rounded-2xl bg-field p-8">
-          <div className="flex items-center gap-2">
-            <h1 className="font-display text-4xl font-semibold text-ink" style={{ lineHeight: 1.15 }}>
-              {data.name}
-            </h1>
-            <HollySprig size={24} />
-          </div>
-          <p className="mt-1 text-[15px] text-muted">
-            {data.cuisine} · {data.area}
-          </p>
-          <div className="mt-6">
-            <StitchBand stitches={data.stitches} skipSeedingNewest={arrivedFromPost} />
-            <p className="mt-2 text-[13px] text-muted">
-              One flower per review, oldest to newest. More petals, higher rating.
-            </p>
-          </div>
-        </header>
+      <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[14px] text-muted">
+        {data.totalReviews > 0 && data.averageRating !== null ? (
+          <>
+            <span className="font-semibold text-ink">{data.averageRating}</span>
+            <StarRow value={data.starValue} size={14} />
+            <Link href="#reviews" className="hover-leaf-text underline-offset-2 hover:underline">
+              ({data.totalReviews} review{data.totalReviews === 1 ? "" : "s"})
+            </Link>
+          </>
+        ) : (
+          <span>No reviews yet</span>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>
+          No. {data.position} of {data.totalRestaurants} in Ludhiana
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>{data.cuisine}</span>
+        {data.priceLevel !== null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>{PRICE_LABEL[data.priceLevel]}</span>
+          </>
+        )}
+        <span aria-hidden="true">·</span>
+        <span>{data.area}</span>
+        {data.vegetarian && (
+          <span className="inline-flex items-center gap-1 text-leaf">
+            <VegMarkIcon size={12} /> Pure veg
+          </span>
+        )}
+      </div>
 
-        {/* Desktop: rating and breakdown share one sticky left column. */}
-        <div
-          style={{ gridArea: "left" }}
-          className="hidden flex-col gap-10 lg:flex lg:sticky lg:top-8 lg:self-start"
-        >
-          <RatingSummary averageRating={data.averageRating} totalReviews={data.totalReviews} />
-          {data.totalReviews > 0 && (
-            <RatingBreakdown
-              breakdown={data.ratingBreakdown}
-              selected={ratingFilter}
-              onSelect={(r) => updateView(sort, r === ratingFilter ? null : r)}
-              onClear={() => updateView(sort, null)}
-            />
-          )}
-        </div>
+      <div className="mt-6">
+        <RestaurantGallery photos={data.photos} />
+      </div>
 
-        {/* Mobile: rating and breakdown appear separately, with the composer
-            between them. */}
-        <div style={{ gridArea: "rating" }} className="lg:hidden">
-          <RatingSummary averageRating={data.averageRating} totalReviews={data.totalReviews} />
-        </div>
+      <StickySectionNav />
 
-        <div style={{ gridArea: "composer" }}>
-          <ReviewComposer restaurantId={restaurantId} mode="inline" onPosted={handlePosted} />
-        </div>
-
-        <div style={{ gridArea: "breakdown" }} className="lg:hidden">
-          {data.totalReviews > 0 && (
-            <RatingBreakdown
-              breakdown={data.ratingBreakdown}
-              selected={ratingFilter}
-              onSelect={(r) => updateView(sort, r === ratingFilter ? null : r)}
-              onClear={() => updateView(sort, null)}
-            />
-          )}
-        </div>
-
-        <div style={{ gridArea: "reviews" }}>
-          {data.totalReviews === 0 ? (
-            <p className="text-[15px] text-muted">
-              No reviews yet. Be the first to write one above.
-            </p>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-4">
-                <h2 className="font-display text-lg font-semibold text-ink">Reviews</h2>
-                <SortSelect value={sort} onChange={(next) => updateView(next, ratingFilter)} />
+      <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_320px]">
+        <div className="min-w-0">
+          <section id="overview">
+            {data.description && <p className="text-[15px] leading-relaxed text-ink">{data.description}</p>}
+            {allPhotoDishes.length > 0 && (
+              <div className="mt-7">
+                <DishRail
+                  dishes={allPhotoDishes}
+                  title="Top-rated dishes"
+                  bordered={false}
+                  headingClassName="text-[18px] font-semibold"
+                />
               </div>
+            )}
+          </section>
 
-              {showResetNotice && (
-                <p role="status" className="mt-2 text-[13px] text-muted">
-                  Showing all reviews, newest first, so your new one is visible.
+          <section id="menu" className="mt-10 scroll-mt-28">
+            <h2 className="section-title text-ink">Menu</h2>
+            <div className="mt-4">
+              <MenuSection menu={data.menu} highlightDishId={highlightDishId} />
+            </div>
+          </section>
+
+          <section id="photos" className="mt-10 scroll-mt-28">
+            <h2 className="section-title text-ink">Photos</h2>
+            {data.photos.length === 0 ? (
+              <p className="mt-3 text-[15px] text-muted">No photos yet.</p>
+            ) : (
+              <div className="mt-4 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                {data.photos.map((photo, i) => (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => setViewerIndex(i)}
+                    className="press-feedback-simple relative aspect-square overflow-hidden photo-corners outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+                  >
+                    <Image src={photo.file} alt={photo.alt} fill sizes="200px" className="object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section id="reviews" className="mt-10 scroll-mt-28">
+            <h2 className="section-title text-ink">Reviews</h2>
+
+            {data.totalReviews > 0 && (
+              <div className="mt-4 rounded-2xl bg-tint p-6">
+                <RatingSummary averageRating={data.averageRating} starValue={data.starValue} totalReviews={data.totalReviews} />
+                <div className="mt-5">
+                  <RatingBreakdown
+                    breakdown={data.ratingBreakdown}
+                    selected={ratingFilter}
+                    onSelect={(r) => updateView(sort, r === ratingFilter ? null : r)}
+                    onClear={() => updateView(sort, null)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {composerOpen ? (
+              <div className="mt-6">
+                <ReviewComposer restaurantId={restaurantId} onPosted={handlePosted} />
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setComposerOpen(true)}
+                className="hover-tint press-feedback-simple pill mt-6 border border-hairline px-5 py-2.5 text-[14px] font-medium text-ink outline-none"
+              >
+                Write a review
+              </button>
+            )}
+
+            {data.totalReviews === 0 ? (
+              <p className="mt-6 text-[15px] text-muted">No reviews yet. Be the first to write one above.</p>
+            ) : (
+              <>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+                  <div className="relative">
+                    <SearchIcon size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                    <input
+                      type="text"
+                      value={reviewSearch}
+                      onChange={(e) => setReviewSearch(e.target.value)}
+                      placeholder="Search reviews"
+                      className="pill border border-hairline bg-surface py-2 pl-9 pr-3.5 text-[14px] text-ink outline-none placeholder:text-muted focus-visible:border-leaf"
+                    />
+                  </div>
+                  <ReviewSortSelect value={sort} onChange={(next) => updateView(next, ratingFilter)} />
+                </div>
+
+                <div
+                  style={{
+                    transitionProperty: "opacity",
+                    transitionDuration: "180ms",
+                    transitionTimingFunction: "var(--ease-out)",
+                    opacity: status === "loading" ? 0.5 : 1,
+                  }}
+                >
+                  {noMatches ? (
+                    <div className="mt-6 text-[15px] text-muted">
+                      <p>No {ratingFilter}-star reviews yet.</p>
+                      <button
+                        type="button"
+                        onClick={() => updateView(sort, null)}
+                        className="hover-leaf-text press-feedback-simple mt-2 font-medium text-leaf underline underline-offset-2 outline-none"
+                      >
+                        Show all reviews
+                      </button>
+                    </div>
+                  ) : filteredReviews.length === 0 ? (
+                    <p className="mt-6 text-[15px] text-muted">No reviews match &ldquo;{reviewSearch}&rdquo;.</p>
+                  ) : (
+                    <div className="mt-2 divide-y divide-hairline">
+                      {filteredReviews.map((review) => (
+                        <ReviewCard key={review.id} review={review} highlightQuery={reviewSearch} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
+        </div>
+
+        {/* Desktop-only side column: rating, write-a-review, meta - the
+            mobile layout already covers this via the header block and the
+            fixed bottom button. */}
+        <aside className="hidden lg:block">
+          <div className="sticky top-24 flex flex-col gap-6 rounded-2xl border border-hairline p-6">
+            <RatingSummary averageRating={data.averageRating} starValue={data.starValue} totalReviews={data.totalReviews} />
+            <button
+              type="button"
+              onClick={() => {
+                setComposerOpen(true);
+                document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="press-feedback pill bg-leaf px-5 py-2.5 text-[14px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2"
+            >
+              Write a review
+            </button>
+            <div className="hairline-top pt-5 text-[14px] text-muted">
+              <p>{data.area}, Ludhiana</p>
+              {data.priceLevel !== null && (
+                <p className="mt-1">
+                  {PRICE_LABEL[data.priceLevel]} · {data.cuisine}
                 </p>
               )}
-
-              {/* A quick, quiet dim while a sort or filter change is in
-                  flight - feedback that something is updating, nothing more. */}
-              <div
-                style={{
-                  transitionProperty: "opacity",
-                  transitionDuration: "180ms",
-                  transitionTimingFunction: "var(--ease-out)",
-                  opacity: status === "loading" ? 0.5 : 1,
-                }}
-              >
-                {showLatestHighlight && data.latestReview && (
-                  <div className="mt-4">
-                    <ReviewCard review={data.latestReview} highlighted animateIn={justPosted} />
-                  </div>
-                )}
-
-                {noMatches ? (
-                  <div className="mt-6 text-[15px] text-muted">
-                    <p>No {ratingFilter}-star reviews yet.</p>
-                    <button
-                      type="button"
-                      onClick={() => updateView(sort, null)}
-                      className="hover-leaf-text press-feedback-simple mt-2 font-medium text-leaf underline underline-offset-2 outline-none"
-                    >
-                      Show all reviews
-                    </button>
-                  </div>
-                ) : (
-                  <div className="mt-2 divide-y divide-edge/15">
-                    {data.reviews.map((review, index) => (
-                      <ReviewCard
-                        key={review.id}
-                        review={review}
-                        animateIn={justPosted && index === 0}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </div>
-
-        <p className="col-span-full text-center text-sm text-muted">
-          <Link href={`/review/${restaurantId}`} className="hover-leaf-text underline underline-offset-2">
-            Open the review form as its own page
-          </Link>
-        </p>
+            </div>
+          </div>
+        </aside>
       </div>
+
+      {/* Phone: a fixed Write a review button, hidden while the composer
+          is open. */}
+      {!composerOpen && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-surface p-4 sm:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setComposerOpen(true);
+              document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="press-feedback pill w-full bg-leaf py-3 text-[15px] font-medium text-white outline-none"
+          >
+            Write a review
+          </button>
+        </div>
+      )}
+
+      {viewerIndex !== null && (
+        <PhotoViewer photos={data.photos} startIndex={viewerIndex} onClose={() => setViewerIndex(null)} />
+      )}
     </main>
   );
 }
