@@ -168,8 +168,11 @@ body {
 .sheet-panel {
   transition: transform 300ms var(--ease-out);
 }
+/* Closes faster than it opens - the same asymmetry as a toast leaving the
+   way it came, slightly quicker on exit. */
 .sheet-panel[data-open="false"] {
   transform: translateY(100%);
+  transition-duration: 200ms;
 }
 .sheet-panel[data-open="true"] {
   transform: translateY(0);

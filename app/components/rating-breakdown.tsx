@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import type { RatingBreakdownEntry } from "@/lib/types";
 import { usePointerPress } from "@/lib/use-pointer-press";
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
 
 function BreakdownRow({
   row,
@@ -20,6 +21,7 @@ function BreakdownRow({
   buttonRef: (el: HTMLButtonElement | null) => void;
 }) {
   const press = usePointerPress();
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
     <button
@@ -44,7 +46,10 @@ function BreakdownRow({
           style={{
             transform: `scaleX(${row.share / 100})`,
             transitionProperty: "transform",
-            transitionDuration: "250ms",
+            // Fewer and gentler, not zero: the bar still reaches its new
+            // length, just without the moving transform a reduced-motion
+            // reader asked to avoid.
+            transitionDuration: reduceMotion ? "0ms" : "250ms",
             transitionTimingFunction: "var(--ease-out)",
           }}
         />

@@ -35,12 +35,34 @@ export function ReviewComposer({
   const [error, setError] = useState<ErrorState>(null);
   const [posted, setPosted] = useState(false);
   const writeAnotherRef = useRef<HTMLButtonElement | null>(null);
+  const successRef = useRef<HTMLDivElement | null>(null);
 
   // The Submit button a keyboard user just activated is removed from the
   // DOM the moment this succeeds. Without this, focus would silently fall
   // back to the document body - move it to the one control that replaces it.
   useEffect(() => {
     if (posted) writeAnotherRef.current?.focus();
+  }, [posted]);
+
+  // The one special moment the brief calls out by name: posting a review.
+  // Plays once, right when the confirmation mounts - never scale(0), and
+  // the reduced-motion branch keeps the fade (comprehension) while
+  // dropping the scale (movement).
+  useEffect(() => {
+    if (!posted || !successRef.current) return;
+    if (reduceMotion) {
+      successRef.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease" });
+      return;
+    }
+    successRef.current.animate(
+      [
+        { transform: "scale(0.96)", opacity: 0 },
+        { transform: "scale(1)", opacity: 1 },
+      ],
+      { duration: 280, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+    // Only ever plays once, right when this exact confirmation mounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [posted]);
 
   const missing =
@@ -107,7 +129,7 @@ export function ReviewComposer({
 
   if (posted) {
     return (
-      <div role="status" className="rounded-2xl border border-hairline bg-surface p-6 text-center">
+      <div ref={successRef} role="status" className="rounded-2xl border border-hairline bg-surface p-6 text-center">
         <p className="text-[18px] font-semibold text-leaf">Thanks, your review is live</p>
         <div className="mt-3 flex items-center justify-center gap-4">
           <button

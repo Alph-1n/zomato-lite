@@ -28,6 +28,7 @@ export function DishRatingForm({
   const [posted, setPosted] = useState(false);
   const submitPress = usePointerPress();
   const doneRef = useRef<HTMLButtonElement | null>(null);
+  const successRef = useRef<HTMLDivElement | null>(null);
 
   // Same fix review-composer.tsx applies for the same reason: the control a
   // keyboard user just activated is about to leave the DOM, so move focus
@@ -35,6 +36,15 @@ export function DishRatingForm({
   // letting it fall back to <body>.
   useEffect(() => {
     if (posted) doneRef.current?.focus();
+  }, [posted]);
+
+  // Rating one dish happens often across a visit to the menu - unlike the
+  // one full review per restaurant, this is a frequent action, so it gets
+  // only a quiet opacity cue (already reduced-motion-safe as-is), not the
+  // composer's bigger confirmation.
+  useEffect(() => {
+    if (!posted || !successRef.current) return;
+    successRef.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease" });
   }, [posted]);
 
   async function handleSubmit() {
@@ -70,7 +80,7 @@ export function DishRatingForm({
 
   if (posted) {
     return (
-      <div className="mt-3 flex items-center gap-3">
+      <div ref={successRef} className="mt-3 flex items-center gap-3">
         <p role="status" className="text-[14px] font-medium text-leaf">
           Thanks for rating this dish.
         </p>
