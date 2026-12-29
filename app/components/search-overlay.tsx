@@ -155,7 +155,7 @@ export function SearchOverlay({
                   activeIndex === index ? "bg-tint" : ""
                 }`}
               >
-                <span className="text-[15px] text-ink">{highlight(result.name, query)}</span>
+                <span className="text-[16px] text-ink">{highlight(result.name, query)}</span>
                 <span className="shrink-0 text-[14px] text-muted">
                   {result.kind === "restaurant" ? result.cuisine : result.restaurantName}
                 </span>

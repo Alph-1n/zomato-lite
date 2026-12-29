@@ -130,7 +130,7 @@ export function ReviewComposer({
   if (posted) {
     return (
       <div ref={successRef} role="status" className="rounded-2xl border border-hairline bg-surface p-6 text-center">
-        <p className="text-[18px] font-semibold text-leaf">Thanks, your review is live</p>
+        <p className="text-[16px] font-semibold text-leaf">Thanks, your review is live</p>
         <div className="mt-3 flex items-center justify-center gap-4">
           <button
             ref={writeAnotherRef}
@@ -155,7 +155,7 @@ export function ReviewComposer({
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-6">
       <div className="flex items-start justify-between gap-3">
-        <p aria-live="polite" className="text-[18px] font-semibold text-ink">
+        <p aria-live="polite" className="text-[16px] font-semibold text-ink">
           {rating > 0 ? RATING_WORDS[rating] : "How was your meal?"}
         </p>
         {onClose && (
@@ -229,7 +229,7 @@ export function ReviewComposer({
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Your name (optional)"
                 maxLength={80}
-                className="w-full rounded-xl border border-input-border bg-surface px-4 py-2.5 text-[15px] text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
+                className="w-full rounded-xl border border-input-border bg-surface px-4 py-2.5 text-[16px] text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
               />
             </div>
           </div>
@@ -257,7 +257,7 @@ export function ReviewComposer({
         disabled={!canSubmit}
         data-pressed={submitPress.pressed}
         {...submitPress.bind}
-        className="press-feedback pill mt-5 w-full px-5 py-3 text-[15px] font-medium outline-none transition-colors duration-150 disabled:cursor-not-allowed enabled:bg-leaf enabled:text-white disabled:bg-tint disabled:text-muted"
+        className="press-feedback pill mt-5 w-full px-5 py-3 text-[16px] font-medium outline-none transition-colors duration-150 disabled:cursor-not-allowed enabled:bg-leaf enabled:text-white disabled:bg-tint disabled:text-muted"
       >
         {submitting ? "Posting…" : "Submit review"}
       </button>

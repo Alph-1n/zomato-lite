@@ -19,7 +19,7 @@ export function MenuSection({
   }, []);
 
   if (menu.length === 0) {
-    return <p className="text-[15px] text-muted">The menu for this restaurant is not listed yet.</p>;
+    return <p className="text-[16px] text-muted">The menu for this restaurant is not listed yet.</p>;
   }
 
   const categories = Array.from(new Set(menu.map((m) => m.category)));

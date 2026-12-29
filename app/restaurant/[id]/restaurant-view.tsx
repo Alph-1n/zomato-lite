@@ -130,7 +130,7 @@ export function RestaurantView({
   if (status === "not-found") {
     return (
       <main className="mx-auto max-w-[560px] px-6 py-24 text-center">
-        <p className="text-[17px] text-ink">We could not find that restaurant.</p>
+        <p className="text-[16px] text-ink">We could not find that restaurant.</p>
         <Link href="/" className="hover-leaf-text press-feedback-simple mt-4 inline-block text-[14px] font-medium text-leaf underline underline-offset-2">
           ← All restaurants
         </Link>
@@ -141,7 +141,7 @@ export function RestaurantView({
   if (status === "server-error" && !data) {
     return (
       <main className="mx-auto max-w-[560px] px-6 py-24 text-center">
-        <p className="text-[17px] text-ink">Something went wrong loading this page.</p>
+        <p className="text-[16px] text-ink">Something went wrong loading this page.</p>
         <button
           type="button"
           onClick={() => load(sort, ratingFilter)}
@@ -244,14 +244,14 @@ export function RestaurantView({
       <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_320px]">
         <div className="min-w-0">
           <section id="overview">
-            {data.description && <p className="text-[15px] leading-relaxed text-ink">{data.description}</p>}
+            {data.description && <p className="text-[16px] leading-relaxed text-ink">{data.description}</p>}
             {allPhotoDishes.length > 0 && (
               <div className="mt-7">
                 <DishRail
                   dishes={allPhotoDishes}
                   title="Top-rated dishes"
                   bordered={false}
-                  headingClassName="text-[18px] font-semibold"
+                  headingClassName="text-[16px] font-semibold"
                 />
               </div>
             )}
@@ -267,7 +267,7 @@ export function RestaurantView({
           <section id="photos" className="mt-10 scroll-mt-28">
             <h2 className="section-title text-ink">Photos</h2>
             {data.photos.length === 0 ? (
-              <p className="mt-3 text-[15px] text-muted">No photos yet.</p>
+              <p className="mt-3 text-[16px] text-muted">No photos yet.</p>
             ) : (
               <div className="mt-4 grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                 {data.photos.map((photo, i) => (
@@ -316,7 +316,7 @@ export function RestaurantView({
             )}
 
             {data.totalReviews === 0 ? (
-              <p className="mt-6 text-[15px] text-muted">No reviews yet. Be the first to write one above.</p>
+              <p className="mt-6 text-[16px] text-muted">No reviews yet. Be the first to write one above.</p>
             ) : (
               <>
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
@@ -342,7 +342,7 @@ export function RestaurantView({
                   }}
                 >
                   {noMatches ? (
-                    <div className="mt-6 text-[15px] text-muted">
+                    <div className="mt-6 text-[16px] text-muted">
                       <p>No {ratingFilter}-star reviews yet.</p>
                       <button
                         type="button"
@@ -353,7 +353,7 @@ export function RestaurantView({
                       </button>
                     </div>
                   ) : filteredReviews.length === 0 ? (
-                    <p className="mt-6 text-[15px] text-muted">No reviews match &ldquo;{reviewSearch}&rdquo;.</p>
+                    <p className="mt-6 text-[16px] text-muted">No reviews match &ldquo;{reviewSearch}&rdquo;.</p>
                   ) : (
                     <div className="mt-2 divide-y divide-hairline">
                       {filteredReviews.map((review) => (
@@ -414,7 +414,7 @@ export function RestaurantView({
               setComposerOpen(true);
               document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }}
-            className="press-feedback pill w-full bg-leaf py-3 text-[15px] font-medium text-white outline-none"
+            className="press-feedback pill w-full bg-leaf py-3 text-[16px] font-medium text-white outline-none"
           >
             Write a review
           </button>

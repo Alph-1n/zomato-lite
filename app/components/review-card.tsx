@@ -53,7 +53,7 @@ export function ReviewCard({
           <StarRow value={review.rating} size={14} />
         </div>
         <p
-          className={`mt-2 leading-relaxed text-ink [overflow-wrap:anywhere] text-[15px] ${
+          className={`mt-2 leading-relaxed text-ink [overflow-wrap:anywhere] text-[16px] ${
             isLong && !expanded ? "line-clamp-6" : ""
           }`}
         >

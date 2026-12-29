@@ -27,7 +27,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setOverlay("browse")}
-          className="hover-tint pill press-feedback-simple hidden flex-1 items-center gap-2 border border-hairline px-4 py-2.5 text-left text-[15px] text-muted outline-none focus-visible:ring-2 focus-visible:ring-leaf sm:flex sm:max-w-[420px]"
+          className="hover-tint pill press-feedback-simple hidden flex-1 items-center gap-2 border border-hairline px-4 py-2.5 text-left text-[16px] text-muted outline-none focus-visible:ring-2 focus-visible:ring-leaf sm:flex sm:max-w-[420px]"
         >
           <SearchIcon size={18} />
           Search restaurants, cuisines or dishes
@@ -36,7 +36,7 @@ export function Header() {
         <nav className="ml-auto flex items-center gap-3 sm:gap-5">
           <Link
             href="/"
-            className="hover-leaf-text hidden text-[15px] font-medium text-ink sm:inline"
+            className="hover-leaf-text hidden text-[16px] font-medium text-ink sm:inline"
           >
             Restaurants
           </Link>

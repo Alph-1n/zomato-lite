@@ -49,7 +49,7 @@ export function FiltersSheet({
         className="sheet-panel absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-surface"
       >
         <div className="flex items-center justify-between border-b border-hairline px-5 py-4">
-          <h2 className="text-[17px] font-semibold text-ink">Filters</h2>
+          <h2 className="text-[16px] font-semibold text-ink">Filters</h2>
           <button
             type="button"
             onClick={onClose}
@@ -68,7 +68,7 @@ export function FiltersSheet({
           <button
             type="button"
             onClick={onClose}
-            className="press-feedback pill w-full bg-leaf py-3 text-[15px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2"
+            className="press-feedback pill w-full bg-leaf py-3 text-[16px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2"
           >
             Show {resultCount} restaurant{resultCount === 1 ? "" : "s"}
           </button>

@@ -118,7 +118,7 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-[15px] text-muted">
+            <p className="text-[16px] text-muted">
               {data.total} restaurant{data.total === 1 ? "" : "s"}
             </p>
             <SortSelect value={filters.sort} onChange={(sort) => updateFilters({ ...filters, sort })} />
@@ -130,7 +130,7 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
 
           {status === "error" && (
             <div className="py-10 text-center">
-              <p className="text-[15px] text-ink">Something went wrong loading restaurants.</p>
+              <p className="text-[16px] text-ink">Something went wrong loading restaurants.</p>
               <button
                 type="button"
                 onClick={() => load(filters)}
@@ -143,7 +143,7 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
 
           {status !== "error" && data.total === 0 && (
             <div className="py-10 text-center">
-              <p className="text-[15px] text-ink">No restaurants match these filters.</p>
+              <p className="text-[16px] text-ink">No restaurants match these filters.</p>
               <button
                 type="button"
                 onClick={() => updateFilters({ ...filters, cuisine: [], price: [], minRating: null, vegOnly: false, area: [] })}

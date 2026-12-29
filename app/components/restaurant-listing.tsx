@@ -35,7 +35,7 @@ export function RestaurantListing({
         <div className="mt-1.5 flex items-center gap-2">
           {restaurant.totalReviews > 0 && restaurant.averageRating !== null ? (
             <>
-              <span className="text-[15px] font-semibold tabular-nums text-ink">
+              <span className="text-[16px] font-semibold tabular-nums text-ink">
                 {restaurant.averageRating}
               </span>
               <StarRow value={restaurant.starValue} size={14} />

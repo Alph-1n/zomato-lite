@@ -36,7 +36,7 @@ export default async function CreditsPage() {
   return (
     <main className="mx-auto max-w-[800px] px-4 py-12 sm:px-6 lg:px-10">
       <h1 className="page-title text-ink">Photo credits</h1>
-      <p className="mt-3 text-[15px] leading-relaxed text-muted">
+      <p className="mt-3 text-[16px] leading-relaxed text-muted">
         Every photo on this site comes from Wikimedia Commons under a licence that requires
         attribution. This page lists the author, licence and source for each one.
       </p>

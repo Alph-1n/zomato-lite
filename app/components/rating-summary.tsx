@@ -17,7 +17,7 @@ export function RatingSummary({
   totalReviews: number;
 }) {
   if (totalReviews === 0 || averageRating === null) {
-    return <p className="text-[15px] text-muted">No reviews yet</p>;
+    return <p className="text-[16px] text-muted">No reviews yet</p>;
   }
 
   return (
@@ -26,7 +26,7 @@ export function RatingSummary({
         <AnimatedNumber value={averageRating} />
       </p>
       <div>
-        <p className="text-[15px] font-semibold text-ink">{ratingWord(averageRating)}</p>
+        <p className="text-[16px] font-semibold text-ink">{ratingWord(averageRating)}</p>
         <div className="mt-1 flex items-center gap-2">
           <StarRow value={starValue} size={15} />
           <span className="text-[14px] tabular-nums text-muted">
