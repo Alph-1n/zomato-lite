@@ -188,16 +188,18 @@ export function RestaurantView({
 
       <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
         <h1 className="page-title text-ink">{data.name}</h1>
-        <button
-          type="button"
-          onClick={() => {
-            setComposerOpen(true);
-            document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
-          }}
-          className="press-feedback pill hidden bg-leaf px-5 py-2.5 text-[14px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 sm:inline-block"
-        >
-          Write a review
-        </button>
+        {!composerOpen && (
+          <button
+            type="button"
+            onClick={() => {
+              setComposerOpen(true);
+              document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            className="press-feedback pill hidden bg-leaf px-5 py-2.5 text-[14px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2 sm:inline-block"
+          >
+            Write a review
+          </button>
+        )}
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[14px] text-muted">
@@ -371,16 +373,25 @@ export function RestaurantView({
         <aside className="hidden lg:block">
           <div className="sticky top-24 flex flex-col gap-6 rounded-2xl border border-hairline p-6">
             <RatingSummary averageRating={data.averageRating} starValue={data.starValue} totalReviews={data.totalReviews} />
-            <button
-              type="button"
-              onClick={() => {
-                setComposerOpen(true);
-                document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              className="press-feedback pill bg-leaf px-5 py-2.5 text-[14px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2"
-            >
-              Write a review
-            </button>
+            {composerOpen ? (
+              <a
+                href="#reviews"
+                className="hover-leaf-text text-[14px] font-medium text-leaf underline underline-offset-2"
+              >
+                Your review form is open below ↓
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setComposerOpen(true);
+                  document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="press-feedback pill bg-leaf px-5 py-2.5 text-[14px] font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-leaf focus-visible:ring-offset-2"
+              >
+                Write a review
+              </button>
+            )}
             <div className="hairline-top pt-5 text-[14px] text-muted">
               <p>{data.area}, Ludhiana</p>
               {data.priceLevel !== null && (

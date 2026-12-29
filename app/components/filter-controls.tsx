@@ -97,7 +97,15 @@ export function FilterControls({
                   type="radio"
                   name="min-rating"
                   checked={checked}
-                  onChange={() => onChange({ ...filters, minRating: checked ? null : option })}
+                  // A native radio never fires onChange when you click the
+                  // one that's already checked - the browser doesn't
+                  // change its state, so there's no change to report. Only
+                  // onClick fires in that case, so the "click again to
+                  // clear" behavior has to live there instead.
+                  onChange={() => onChange({ ...filters, minRating: option })}
+                  onClick={() => {
+                    if (checked) onChange({ ...filters, minRating: null });
+                  }}
                   className="peer sr-only"
                 />
                 <span
