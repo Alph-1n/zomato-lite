@@ -31,26 +31,26 @@ export function DishRow({ dish, highlighted = false }: { dish: MenuItemDetail; h
           <span className="flex items-center gap-1.5 font-medium text-ink">
             {dish.isVeg ? <VegMarkIcon /> : <NonVegMarkIcon />}
             {dish.name}
-            <span className="text-[12px] font-normal text-muted">{dish.isVeg ? "Veg" : "Non-veg"}</span>
+            <span className="text-[14px] font-normal text-muted">{dish.isVeg ? "Veg" : "Non-veg"}</span>
           </span>
           <span className="text-[14px] font-medium tabular-nums text-ink">{formatPrice(dish.priceInr)}</span>
         </div>
 
-        <p className="mt-1 text-[13px] leading-relaxed text-muted">{dish.description}</p>
+        <p className="mt-1 text-[14px] leading-relaxed text-muted">{dish.description}</p>
 
         <div className="mt-2 flex items-center gap-3">
           {dish.averageRating !== null ? (
-            <span className="flex items-center gap-1.5 text-[13px] text-muted">
+            <span className="flex items-center gap-1.5 text-[14px] text-muted">
               <StarRow value={dish.starValue} size={13} />
               <span className="tabular-nums">({dish.reviewCount})</span>
             </span>
           ) : (
-            <span className="text-[13px] text-muted">No ratings yet</span>
+            <span className="text-[14px] text-muted">No ratings yet</span>
           )}
           <button
             type="button"
             onClick={() => setRating((v) => !v)}
-            className="hover-leaf-text press-feedback-simple text-[13px] font-medium text-leaf outline-none"
+            className="hover-leaf-text press-feedback-simple text-[14px] font-medium text-leaf outline-none"
           >
             Rate this dish
           </button>

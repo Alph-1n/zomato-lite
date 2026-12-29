@@ -175,7 +175,7 @@ export function RestaurantView({
 
   return (
     <main className="mx-auto max-w-[1200px] px-4 pb-24 pt-6 sm:px-6 sm:pb-16 lg:px-10">
-      <p className="text-[13px] text-muted">
+      <p className="text-[14px] text-muted">
         <Link href="/" className="hover-leaf-text">
           Home
         </Link>{" "}
@@ -299,18 +299,18 @@ export function RestaurantView({
               </div>
             )}
 
-            {composerOpen ? (
+            {/* Opening the composer is handled by the header, the sticky
+                side panel (desktop), or the fixed bottom bar (phone) - one
+                "Write a review" entry point per viewport, not a second one
+                duplicated here. */}
+            {composerOpen && (
               <div className="mt-6">
-                <ReviewComposer restaurantId={restaurantId} onPosted={handlePosted} />
+                <ReviewComposer
+                  restaurantId={restaurantId}
+                  onPosted={handlePosted}
+                  onClose={() => setComposerOpen(false)}
+                />
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setComposerOpen(true)}
-                className="hover-tint press-feedback-simple pill mt-6 border border-hairline px-5 py-2.5 text-[14px] font-medium text-ink outline-none"
-              >
-                Write a review
-              </button>
             )}
 
             {data.totalReviews === 0 ? (

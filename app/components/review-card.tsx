@@ -45,7 +45,7 @@ export function ReviewCard({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="text-[14px] font-medium text-ink">{displayName}</span>
-          <time className="shrink-0 text-[12px] tabular-nums text-muted" dateTime={review.createdAt}>
+          <time className="shrink-0 text-[14px] tabular-nums text-muted" dateTime={review.createdAt}>
             {formatDate(review.createdAt)}
           </time>
         </div>
@@ -63,7 +63,7 @@ export function ReviewCard({
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="hover-leaf-text press-feedback-simple mt-1 text-[13px] font-medium text-leaf outline-none"
+            className="hover-leaf-text press-feedback-simple mt-1 text-[14px] font-medium text-leaf outline-none"
           >
             {expanded ? "Show less" : "Read more"}
           </button>

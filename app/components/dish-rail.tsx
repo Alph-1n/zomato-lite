@@ -38,10 +38,10 @@ export function DishRail({
               )}
             </div>
             <p className="mt-2 text-[14px] font-medium leading-snug text-ink">{dish.name}</p>
-            <p className="mt-0.5 text-[12px] text-muted">{dish.restaurantName}</p>
+            <p className="mt-0.5 text-[14px] text-muted">{dish.restaurantName}</p>
             <div className="mt-1 flex items-center justify-between gap-2">
               <StarRow value={dish.starValue} size={12} />
-              <span className="text-[12px] tabular-nums text-muted">{formatPrice(dish.priceInr)}</span>
+              <span className="text-[14px] tabular-nums text-muted">{formatPrice(dish.priceInr)}</span>
             </div>
           </Link>
         ))}

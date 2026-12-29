@@ -29,7 +29,7 @@ export function RatingSummary({
         <p className="text-[15px] font-semibold text-ink">{ratingWord(averageRating)}</p>
         <div className="mt-1 flex items-center gap-2">
           <StarRow value={starValue} size={15} />
-          <span className="text-[13px] tabular-nums text-muted">
+          <span className="text-[14px] tabular-nums text-muted">
             {totalReviews} review{totalReviews === 1 ? "" : "s"}
           </span>
         </div>

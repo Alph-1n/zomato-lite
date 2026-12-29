@@ -41,17 +41,17 @@ export function RestaurantListing({
               <StarRow value={restaurant.starValue} size={14} />
               <Link
                 href={`${href}#reviews`}
-                className="hover-leaf-text text-[13px] tabular-nums text-muted underline-offset-2 hover:underline"
+                className="hover-leaf-text text-[14px] tabular-nums text-muted underline-offset-2 hover:underline"
               >
                 ({restaurant.totalReviews} review{restaurant.totalReviews === 1 ? "" : "s"})
               </Link>
             </>
           ) : (
-            <span className="text-[13px] text-muted">No reviews yet</span>
+            <span className="text-[14px] text-muted">No reviews yet</span>
           )}
         </div>
 
-        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-muted">
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[14px] text-muted">
           <span>{restaurant.cuisine}</span>
           <span aria-hidden="true">·</span>
           {restaurant.priceLevel !== null && (
@@ -69,7 +69,7 @@ export function RestaurantListing({
         </p>
 
         {restaurant.menuPreview.length > 0 && (
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-[14px] text-muted">
             <Link href={`${href}#menu`} className="hover-leaf-text font-medium text-ink">
               Menu:
             </Link>{" "}
@@ -83,7 +83,7 @@ export function RestaurantListing({
         {restaurant.reviewSnippets.length > 0 && (
           <div className="mt-2.5 flex flex-col gap-1">
             {restaurant.reviewSnippets.map((snippet, i) => (
-              <p key={i} className="text-[13px] italic leading-snug text-muted">
+              <p key={i} className="text-[14px] italic leading-snug text-muted">
                 &ldquo;{truncate(snippet, 90)}&rdquo;
               </p>
             ))}

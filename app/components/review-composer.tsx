@@ -5,21 +5,32 @@ import { StarPicker } from "./star-picker";
 import { RATING_WORDS } from "@/lib/format";
 import { usePointerPress } from "@/lib/use-pointer-press";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { useFormDraft } from "@/lib/use-draft";
+import { CloseIcon } from "@/app/components/icons";
 
 type ErrorState = { kind: "validation" | "connection"; message: string } | null;
+type Draft = { rating: number; comment: string; name: string };
 
 export function ReviewComposer({
   restaurantId,
   onPosted,
+  onClose,
 }: {
   restaurantId: number;
   onPosted?: () => void;
+  onClose?: () => void;
 }) {
   const reduceMotion = usePrefersReducedMotion();
   const submitPress = usePointerPress();
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [name, setName] = useState("");
+  const [draft, setDraft, clearDraft] = useFormDraft<Draft>(`zomato-lite:review-draft:${restaurantId}`, {
+    rating: 0,
+    comment: "",
+    name: "",
+  });
+  const { rating, comment, name } = draft;
+  const setRating = (r: number) => setDraft((d) => ({ ...d, rating: r }));
+  const setComment = (c: string) => setDraft((d) => ({ ...d, comment: c }));
+  const setName = (n: string) => setDraft((d) => ({ ...d, name: n }));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<ErrorState>(null);
   const [posted, setPosted] = useState(false);
@@ -80,14 +91,13 @@ export function ReviewComposer({
 
     setSubmitting(false);
     setPosted(true);
+    clearDraft();
     onPosted?.();
   }
 
   function writeAnother() {
     setPosted(false);
-    setRating(0);
-    setComment("");
-    setName("");
+    setDraft({ rating: 0, comment: "", name: "" });
     setError(null);
   }
 
@@ -122,9 +132,21 @@ export function ReviewComposer({
 
   return (
     <div className="rounded-2xl border border-hairline bg-surface p-6">
-      <p aria-live="polite" className="text-[18px] font-semibold text-ink">
-        {rating > 0 ? RATING_WORDS[rating] : "How was your meal?"}
-      </p>
+      <div className="flex items-start justify-between gap-3">
+        <p aria-live="polite" className="text-[18px] font-semibold text-ink">
+          {rating > 0 ? RATING_WORDS[rating] : "How was your meal?"}
+        </p>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close without posting"
+            className="press-feedback-simple -m-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted outline-none focus-visible:text-leaf"
+          >
+            <CloseIcon />
+          </button>
+        )}
+      </div>
 
       <div className="mt-4">
         <StarPicker value={rating} onChange={setRating} />
@@ -184,6 +206,7 @@ export function ReviewComposer({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Your name (optional)"
+                maxLength={80}
                 className="w-full rounded-xl border border-input-border bg-surface px-4 py-2.5 text-[15px] text-ink outline-none transition-colors duration-150 placeholder:text-muted focus-visible:border-leaf"
               />
             </div>
@@ -216,7 +239,11 @@ export function ReviewComposer({
       >
         {submitting ? "Posting…" : "Submit review"}
       </button>
-      {missing && !submitting && <p className="mt-2 text-[13px] text-muted">{missing}</p>}
+      {missing && !submitting ? (
+        <p className="mt-2 text-[14px] text-muted">{missing}</p>
+      ) : (
+        <p className="mt-2 text-[14px] text-muted">Your review posts publicly and can&apos;t be edited afterward.</p>
+      )}
     </div>
   );
 }

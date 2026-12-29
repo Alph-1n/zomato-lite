@@ -81,7 +81,7 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
 
   return (
     <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-      <p className="text-[13px] text-muted">
+      <p className="text-[14px] text-muted">
         Home <span aria-hidden="true">›</span> Ludhiana
       </p>
       <h1 className="page-title mt-1 text-ink">Restaurants in Ludhiana</h1>
@@ -91,7 +91,7 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          className="hover-tint press-feedback-simple pill flex shrink-0 items-center gap-1.5 border border-hairline px-3.5 py-2 text-[13px] font-medium text-ink outline-none"
+          className="hover-tint press-feedback-simple pill flex shrink-0 items-center gap-1.5 border border-hairline px-3.5 py-2 text-[14px] font-medium text-ink outline-none"
         >
           <FilterIcon size={15} />
           Filters
@@ -102,7 +102,7 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
             key={f.value}
             type="button"
             onClick={() => toggleCuisineChip(f.value)}
-            className={`press-feedback-simple pill shrink-0 border px-3.5 py-2 text-[13px] outline-none ${
+            className={`press-feedback-simple pill shrink-0 border px-3.5 py-2 text-[14px] outline-none ${
               filters.cuisine.includes(f.value)
                 ? "border-leaf bg-leaf text-white"
                 : "border-hairline text-ink hover-tint"
@@ -169,7 +169,12 @@ export function HomeView({ initialData }: { initialData: RestaurantListResponse 
                 ))}
               </div>
 
-              {data.restaurants.length > 4 && data.topDishes.length > 0 && <DishRail dishes={data.topDishes} />}
+              {/* A browse-discovery feature, not a filtered-view one: shown
+                  only on the plain, unfiltered list, so it never
+                  appears/disappears as a side effect of narrowing filters. */}
+              {!hasActiveFilters && filters.search.trim().length === 0 && data.topDishes.length > 0 && (
+                <DishRail dishes={data.topDishes} />
+              )}
 
               <div className="divide-y divide-hairline">
                 {data.restaurants.slice(4).map((restaurant) => (

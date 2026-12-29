@@ -15,6 +15,15 @@ export function FilterChips({
   onChange: (next: ListFilters) => void;
 }) {
   const chips: Chip[] = [
+    ...(filters.search.trim().length > 0
+      ? [
+          {
+            key: "search",
+            label: `"${filters.search.trim()}"`,
+            onRemove: (f: ListFilters) => ({ ...f, search: "" }),
+          },
+        ]
+      : []),
     ...filters.cuisine.map((c) => ({
       key: `cuisine-${c}`,
       label: c,
@@ -53,7 +62,7 @@ export function FilterChips({
           key={chip.key}
           type="button"
           onClick={() => onChange(chip.onRemove(filters))}
-          className="hover-tint press-feedback-simple pill flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+          className="hover-tint press-feedback-simple pill flex items-center gap-1.5 border border-hairline px-3 py-1.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-leaf"
         >
           {chip.label}
           <CloseIcon size={13} />
@@ -62,7 +71,7 @@ export function FilterChips({
       <button
         type="button"
         onClick={() => onChange({ ...emptyFilters(), sort: filters.sort, search: filters.search })}
-        className="hover-leaf-text press-feedback-simple text-[13px] font-medium text-leaf underline underline-offset-2 outline-none"
+        className="hover-leaf-text press-feedback-simple text-[14px] font-medium text-leaf underline underline-offset-2 outline-none"
       >
         Clear all
       </button>

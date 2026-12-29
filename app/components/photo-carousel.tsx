@@ -109,6 +109,7 @@ export function PhotoCarousel({
                 key={photo.id}
                 type="button"
                 aria-label={`Photo ${i + 1} of ${photos.length}`}
+                aria-current={i === index}
                 onClick={(e) => {
                   e.preventDefault();
                   goTo(i);

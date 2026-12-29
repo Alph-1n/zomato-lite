@@ -18,7 +18,7 @@ function Checkbox({
   onToggle: () => void;
 }) {
   return (
-    <label className="hover-tint flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-[14px] text-ink">
+    <label className="hover-tint flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 text-[14px] text-ink">
       <input type="checkbox" checked={checked} onChange={onToggle} className="peer sr-only" />
       <span
         aria-hidden="true"
@@ -29,7 +29,7 @@ function Checkbox({
         <CheckIcon size={12} />
       </span>
       <span className="flex-1">{label}</span>
-      {count !== undefined && <span className="text-[13px] tabular-nums text-muted">{count}</span>}
+      {count !== undefined && <span className="text-[14px] tabular-nums text-muted">{count}</span>}
     </label>
   );
 }
@@ -91,7 +91,7 @@ export function FilterControls({
             return (
               <label
                 key={option}
-                className="hover-tint flex cursor-pointer items-center gap-2.5 rounded-lg px-1.5 py-1.5 text-[14px] text-ink"
+                className="hover-tint flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-1.5 text-[14px] text-ink"
               >
                 <input
                   type="radio"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SearchIcon, CloseIcon } from "@/app/components/icons";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import type { SearchSuggestion } from "@/lib/types";
 
 function highlight(text: string, query: string) {
@@ -31,6 +32,9 @@ export function SearchOverlay({
   const [results, setResults] = useState<SearchSuggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
+  useDialogFocus(dialogRef, onClose);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -81,10 +85,6 @@ export function SearchOverlay({
   }
 
   function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Escape") {
-      onClose();
-      return;
-    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((i) => Math.min(results.length - 1, i + 1));
@@ -93,7 +93,12 @@ export function SearchOverlay({
       setActiveIndex((i) => Math.max(0, i - 1));
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (activeIndex >= 0 && results[activeIndex]) select(results[activeIndex]);
+      if (activeIndex >= 0 && results[activeIndex]) {
+        select(results[activeIndex]);
+      } else if (mode === "browse" && query.trim().length > 0) {
+        router.push(`/?q=${encodeURIComponent(query.trim())}`);
+        onClose();
+      }
     }
   }
 
@@ -103,6 +108,7 @@ export function SearchOverlay({
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/40 px-4 pt-20 sm:pt-28" onClick={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={mode === "review" ? "Which restaurant did you visit?" : "Search"}
@@ -150,7 +156,7 @@ export function SearchOverlay({
                 }`}
               >
                 <span className="text-[15px] text-ink">{highlight(result.name, query)}</span>
-                <span className="shrink-0 text-xs text-muted">
+                <span className="shrink-0 text-[14px] text-muted">
                   {result.kind === "restaurant" ? result.cuisine : result.restaurantName}
                 </span>
               </button>
@@ -158,6 +164,21 @@ export function SearchOverlay({
           ))}
           {query.trim().length > 0 && results.length === 0 && (
             <li className="px-5 py-6 text-center text-sm text-muted">No matches for &ldquo;{query}&rdquo;</li>
+          )}
+          {mode === "browse" && query.trim().length > 0 && (
+            <li className="hairline-top mt-1 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  router.push(`/?q=${encodeURIComponent(query.trim())}`);
+                  onClose();
+                }}
+                className="hover-tint flex w-full items-center gap-2 px-5 py-3 text-left text-[14px] font-medium text-leaf outline-none"
+              >
+                <SearchIcon size={16} />
+                See all restaurants matching &ldquo;{query.trim()}&rdquo;
+              </button>
+            </li>
           )}
         </ul>
       </div>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FilterControls } from "@/app/components/filter-controls";
 import { CloseIcon } from "@/app/components/icons";
+import { useDialogFocus } from "@/lib/use-dialog-focus";
 import type { ListFilters } from "@/lib/restaurant";
 import type { PriceLevel } from "@/lib/types";
 
@@ -22,10 +23,13 @@ export function FiltersSheet({
   resultCount: number;
 }) {
   const [mounted, setMounted] = useState(open);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (open) setMounted(true);
   }, [open]);
+
+  useDialogFocus(panelRef, onClose, open);
 
   if (!mounted) return null;
 
@@ -37,6 +41,7 @@ export function FiltersSheet({
         onClick={onClose}
       />
       <div
+        ref={panelRef}
         data-open={open}
         onTransitionEnd={() => {
           if (!open) setMounted(false);
