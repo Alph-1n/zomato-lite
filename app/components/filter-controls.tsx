@@ -49,35 +49,39 @@ export function FilterControls({
 
   return (
     <div className="flex flex-col gap-7">
-      <div>
-        <h3 className="text-[14px] font-semibold text-ink">Cuisine</h3>
-        <div className="mt-2 flex flex-col">
-          {facets.cuisine.map((f) => (
-            <Checkbox
-              key={f.value}
-              checked={filters.cuisine.includes(f.value)}
-              label={f.value}
-              count={f.count}
-              onToggle={() => onChange({ ...filters, cuisine: toggleArrayValue(filters.cuisine, f.value) })}
-            />
-          ))}
+      {facets.cuisine.length > 0 && (
+        <div>
+          <h3 className="text-[14px] font-semibold text-ink">Cuisine</h3>
+          <div className="mt-2 flex flex-col">
+            {facets.cuisine.map((f) => (
+              <Checkbox
+                key={f.value}
+                checked={filters.cuisine.includes(f.value)}
+                label={f.value}
+                count={f.count}
+                onToggle={() => onChange({ ...filters, cuisine: toggleArrayValue(filters.cuisine, f.value) })}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div>
-        <h3 className="text-[14px] font-semibold text-ink">Price</h3>
-        <div className="mt-2 flex flex-col">
-          {facets.price.map((f) => (
-            <Checkbox
-              key={f.value}
-              checked={filters.price.includes(f.value)}
-              label={PRICE_LABEL[f.value]}
-              count={f.count}
-              onToggle={() => onChange({ ...filters, price: toggleArrayValue(filters.price, f.value) })}
-            />
-          ))}
+      {facets.price.length > 0 && (
+        <div>
+          <h3 className="text-[14px] font-semibold text-ink">Price</h3>
+          <div className="mt-2 flex flex-col">
+            {facets.price.map((f) => (
+              <Checkbox
+                key={f.value}
+                checked={filters.price.includes(f.value)}
+                label={PRICE_LABEL[f.value]}
+                count={f.count}
+                onToggle={() => onChange({ ...filters, price: toggleArrayValue(filters.price, f.value) })}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div>
         <h3 className="text-[14px] font-semibold text-ink">Rating</h3>
@@ -122,20 +126,22 @@ export function FilterControls({
         </div>
       </div>
 
-      <div>
-        <h3 className="text-[14px] font-semibold text-ink">Area</h3>
-        <div className="mt-2 flex flex-col">
-          {facets.area.map((f) => (
-            <Checkbox
-              key={f.value}
-              checked={filters.area.includes(f.value)}
-              label={f.value}
-              count={f.count}
-              onToggle={() => onChange({ ...filters, area: toggleArrayValue(filters.area, f.value) })}
-            />
-          ))}
+      {facets.area.length > 0 && (
+        <div>
+          <h3 className="text-[14px] font-semibold text-ink">Area</h3>
+          <div className="mt-2 flex flex-col">
+            {facets.area.map((f) => (
+              <Checkbox
+                key={f.value}
+                checked={filters.area.includes(f.value)}
+                label={f.value}
+                count={f.count}
+                onToggle={() => onChange({ ...filters, area: toggleArrayValue(filters.area, f.value) })}
+              />
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
